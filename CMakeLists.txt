@@ -68,4 +68,10 @@ add_executable(pos src/main.cpp
         src/application/student_assessment/list_student_evaluations_in_rubric.cpp
         src/application/student_assessment/list_student_evaluations_in_rubric.hpp
         src/application/student_assessment/load_assessment_context.hpp
+        src/domain/total/total.hpp
+        src/domain/total/total_calculator.hpp
+        src/application/total/get_total_for_student_in_rubric.cpp
+        src/application/total/get_total_for_student_in_rubric.hpp
+        src/application/total/list_totals_for_all_students_in_rubric.cpp
+        src/application/total/list_totals_for_all_students_in_rubric.hpp
 )
