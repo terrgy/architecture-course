@@ -10,7 +10,7 @@ namespace pos::domain {
             throw std::domain_error("Rubric not found");
         }
 
-        StudentAssessmentId id = {.studentId = student_id, .rubricId = rubric_id};
+        StudentAssessmentId id = {.student_id = student_id, .rubric_id = rubric_id};
         if (m_assessment_repo.exists(id)) {
             throw std::domain_error("Student is already enrolled in this rubric");
         }
@@ -20,11 +20,11 @@ namespace pos::domain {
     }
 
     void StudentAssessmentLifecycleService::unenrollStudentFromRubric(StudentAssessmentId id) {
-        if (!m_student_repo.exists(id.studentId)) {
+        if (!m_student_repo.exists(id.student_id)) {
             throw std::domain_error("Student not found");
         }
 
-        if (!m_rubric_repo.exists(id.rubricId)) {
+        if (!m_rubric_repo.exists(id.rubric_id)) {
             throw std::domain_error("Rubric not found");
         }
 

@@ -23,8 +23,8 @@ namespace pos::domain {
     };
 
     struct StudentAssessmentId {
-        StudentId studentId;
-        RubricId rubricId;
+        StudentId student_id;
+        RubricId rubric_id;
 
         auto operator<=>(const StudentAssessmentId &) const = default;
     };

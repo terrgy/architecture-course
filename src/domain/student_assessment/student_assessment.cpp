@@ -72,7 +72,7 @@ namespace pos::domain {
     }
 
     void StudentAssessment::validateRubric(const Rubric &rubric) const {
-        if (rubric.getId() != m_id.rubricId) {
+        if (rubric.getId() != m_id.rubric_id) {
             throw std::invalid_argument("Rubric ID does not match the StudentAssessment's rubric ID");
         }
     }
