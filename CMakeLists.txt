@@ -1,77 +1,17 @@
-cmake_minimum_required(VERSION 4.3)
-project(pos)
+cmake_minimum_required(VERSION 3.24)
+project(pos LANGUAGES C CXX)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
+add_subdirectory(src/domain)
+add_subdirectory(src/application)
+add_subdirectory(src/infrastructure/repo)
 
-add_executable(pos src/main.cpp
-        src/domain/ids.hpp
-        src/domain/student/student.hpp
-        src/domain/rubric/rubric.hpp
-        src/domain/student_assessment/student_assessment.hpp
-        src/domain/student_assessment/student_assessment.cpp
-        src/domain/rubric/rubric.cpp
-        src/domain/name.hpp
-        src/domain/scores.hpp
-        src/domain/rubric/criterion.hpp
-        src/domain/rubric/criterion_weight.hpp
-        src/domain/rubric/criterion_changes_service.hpp
-        src/domain/rubric/criterion_changes_service.cpp
-        src/domain/student_assessment/student_assessment_repository.hpp
-        src/domain/student/student_repository.hpp
-        src/domain/student/student_lifecycle_service.hpp
-        src/domain/student/student_lifecycle_service.cpp
-        src/domain/rubric/rubric_lifecycle_service.hpp
-        src/domain/rubric/rubric_lifecycle_service.cpp
-        src/domain/rubric/rubric_repository.hpp
-        src/domain/student_assessment/student_assessment_lifecycle_service.hpp
-        src/domain/student_assessment/student_assessment_lifecycle_service.cpp
-        src/application/transaction.hpp
-        src/application/student/add_student.hpp
-        src/application/student/add_student.cpp
-        src/application/student/remove_student.hpp
-        src/application/student/remove_student.cpp
-        src/application/student/rename_student.hpp
-        src/application/student/rename_student.cpp
-        src/application/student/list_students.hpp
-        src/application/student/list_students.cpp
-        src/application/rubric/add_rubric.hpp
-        src/application/rubric/add_rubric.cpp
-        src/application/rubric/rename_rubric.hpp
-        src/application/rubric/rename_rubric.cpp
-        src/application/rubric/change_rubric_settings.hpp
-        src/application/rubric/change_rubric_settings.cpp
-        src/application/rubric/remove_rubric.hpp
-        src/application/rubric/remove_rubric.cpp
-        src/application/rubric/list_rubrics.hpp
-        src/application/rubric/list_rubrics.cpp
-        src/application/rubric/add_criterion.hpp
-        src/application/rubric/add_criterion.cpp
-        src/application/rubric/rename_criterion.hpp
-        src/application/rubric/rename_criterion.cpp
-        src/application/rubric/change_criterion_settings.hpp
-        src/application/rubric/change_criterion_settings.cpp
-        src/application/rubric/remove_criterion.hpp
-        src/application/rubric/remove_criterion.cpp
-        src/application/rubric/list_rubric_criteria.hpp
-        src/application/rubric/list_rubric_criteria.cpp
-        src/application/student_assessment/record_evaluation.cpp
-        src/application/student_assessment/record_evaluation.hpp
-        src/application/student_assessment/correct_evaluation.cpp
-        src/application/student_assessment/correct_evaluation.hpp
-        src/application/student_assessment/cancel_evaluation.cpp
-        src/application/student_assessment/cancel_evaluation.hpp
-        src/application/student_assessment/enroll_student_in_rubric.cpp
-        src/application/student_assessment/enroll_student_in_rubric.hpp
-        src/application/student_assessment/unenroll_student_from_rubric.cpp
-        src/application/student_assessment/unenroll_student_from_rubric.hpp
-        src/application/student_assessment/list_student_evaluations_in_rubric.cpp
-        src/application/student_assessment/list_student_evaluations_in_rubric.hpp
-        src/application/student_assessment/load_assessment_context.hpp
-        src/domain/total/total.hpp
-        src/domain/total/total_calculator.hpp
-        src/application/total/get_total_for_student_in_rubric.cpp
-        src/application/total/get_total_for_student_in_rubric.hpp
-        src/application/total/list_totals_for_all_students_in_rubric.cpp
-        src/application/total/list_totals_for_all_students_in_rubric.hpp
-)
+add_executable(pos src/main.cpp)
+target_link_libraries(pos PRIVATE pos_application)
+
+option(BUILD_TESTING "Build the POS test suite" OFF)
+include(CTest)
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
