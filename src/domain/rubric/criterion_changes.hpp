@@ -1,0 +1,8 @@
+//
+// Created by vlad on 11/30/26.
+//
+
+#ifndef POS_CRITERION_CHANGES_HPP
+#define POS_CRITERION_CHANGES_HPP
+
+#endif //POS_CRITERION_CHANGES_HPP
