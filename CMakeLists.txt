@@ -67,4 +67,5 @@ add_executable(pos src/main.cpp
         src/application/student_assessment/unenroll_student_from_rubric.hpp
         src/application/student_assessment/list_student_evaluations_in_rubric.cpp
         src/application/student_assessment/list_student_evaluations_in_rubric.hpp
+        src/application/student_assessment/load_assessment_context.hpp
 )

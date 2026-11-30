@@ -1,4 +1,5 @@
 #include "cancel_evaluation.hpp"
+#include "load_assessment_context.hpp"
 
 namespace pos::application::student_assessment {
     void CancelEvaluation::execute(CancelEvaluationRequest request) {
@@ -9,23 +10,10 @@ namespace pos::application::student_assessment {
 
         const auto transaction = m_transactions.begin();
 
-        auto assessment = transaction->assessments().findById(assessment_id);
+        auto [rubric, assessment] = loadAssessmentContext(*transaction, assessment_id);
 
-        if (!assessment && !transaction->students().exists(assessment_id.student_id)) {
-            throw std::domain_error("Student not found");
-        }
-
-        auto rubric = transaction->rubrics().findById(assessment_id.rubric_id);
-        if (!rubric) {
-            throw std::domain_error("Rubric not found");
-        }
-
-        if (!assessment) {
-            throw std::domain_error("Student is not enrolled in the rubric");
-        }
-
-        assessment->cancelEvaluation(*rubric, criterion_id);
-        transaction->assessments().update(*assessment);
+        assessment.cancelEvaluation(rubric, criterion_id);
+        transaction->assessments().update(assessment);
 
         transaction->commit();
     }
