@@ -9,8 +9,10 @@ namespace pos::domain {
     public:
         virtual ~StudentAssessmentRepository() = default;
 
-        [[nodiscard]] virtual bool hasEvaluationFor(RubricId rubric_id, CriterionId criterion_id) const = 0;
-        [[nodiscard]] virtual bool hasEvaluationFor(StudentId student_id) const = 0;
+        [[nodiscard]] virtual bool hasEvaluationsFor(RubricId rubric_id, CriterionId criterion_id) const = 0;
+        [[nodiscard]] virtual bool hasEvaluationsFor(StudentId student_id) const = 0;
         [[nodiscard]] virtual std::optional<EvaluationScore> highestScoreFor(RubricId rubric_id, CriterionId criterion_id) const = 0;
+
+        virtual void removeEmptyForStudent(StudentId student_id) = 0;
     };
 }

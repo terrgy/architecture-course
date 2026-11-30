@@ -13,7 +13,7 @@ namespace pos::domain {
     }
 
     void CriterionChangesService::remove(Rubric &rubric, CriterionId id) const {
-        if (m_assessments.hasEvaluationFor(rubric.getId(), id)) {
+        if (m_assessments.hasEvaluationsFor(rubric.getId(), id)) {
             throw std::domain_error("Criterion has recorded evaluations");
         }
 
