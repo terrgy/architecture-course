@@ -1,5 +1,7 @@
 #include "csv_format.hpp"
 
+#include "../../csv/write_row.hpp"
+
 #include <stdexcept>
 #include <utility>
 
@@ -91,26 +93,7 @@ namespace pos::infrastructure::repo::csv {
     }
 
     void CsvWriter::write(std::initializer_list<std::string_view> row) {
-        bool first = true;
-        for (const auto field : row) {
-            if (!first) {
-                m_output.put(',');
-            }
-            first = false;
-            if (field.find_first_of(",\"\r\n") == std::string_view::npos) {
-                m_output << field;
-                continue;
-            }
-            m_output.put('"');
-            for (const auto character : field) {
-                if (character == '"') {
-                    m_output.put('"');
-                }
-                m_output.put(character);
-            }
-            m_output.put('"');
-        }
-        m_output << "\r\n";
+        infrastructure::csv::writeRow(m_output, row);
     }
 
     void CsvWriter::close() {

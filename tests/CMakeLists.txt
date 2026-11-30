@@ -26,3 +26,4 @@ include(GoogleTest)
 gtest_discover_tests(pos_domain_tests NO_PRETTY_VALUES PROPERTIES LABELS domain)
 
 add_subdirectory(infrastructure/repo)
+add_subdirectory(infrastructure/cli)

@@ -1,5 +1,6 @@
 #include "csv_snapshot.hpp"
 
+#include "../../format_score.hpp"
 #include "csv_format.hpp"
 
 #include <cerrno>
@@ -28,15 +29,6 @@ namespace pos::infrastructure::repo::csv {
                 throw std::runtime_error("Invalid numeric field in CSV snapshot");
             }
             return value;
-        }
-
-        std::string formatScore(double value) {
-            char buffer[64];
-            const auto result = std::to_chars(buffer, buffer + sizeof(buffer), value);
-            if (result.ec != std::errc{}) {
-                throw std::runtime_error("Cannot encode score in CSV snapshot");
-            }
-            return {buffer, result.ptr};
         }
 
         const auto generation_prefix = std::string_view{"snapshot-"};
