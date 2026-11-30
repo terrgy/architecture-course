@@ -5,24 +5,22 @@
 
 namespace pos::domain {
     Rubric::Rubric(const RubricState &rubric_state) : m_id(rubric_state.id), m_name(rubric_state.name),
-                                                      m_max_score(rubric_state.max_total_score),
-                                                      m_next_criterion_id(rubric_state.next_criterion_id) {
-        if (!rubric_state.criteria.empty()) {
-            auto max_criterion_id = CriterionId{0};
-            for (const auto &criterion: rubric_state.criteria) {
-                if (m_criteria.contains(criterion.getId())) {
-                    throw std::invalid_argument("Duplicate criterion ID in RubricState");
-                }
-                m_criteria.emplace(criterion.getId(), criterion);
-                if (criterion.getId() > max_criterion_id) {
-                    max_criterion_id = criterion.getId();
-                }
+                                                      m_max_score(rubric_state.max_total_score) {
+        for (const auto &criterion: rubric_state.criteria) {
+            if (m_criteria.contains(criterion.getId())) {
+                throw std::invalid_argument("Duplicate criterion ID in RubricState");
             }
-            if (max_criterion_id >= m_next_criterion_id) {
-                throw std::invalid_argument(
-                    "Next criterion ID must be greater than the maximum criterion ID in RubricState");
-            }
+            m_criteria.emplace(criterion.getId(), criterion);
         }
+    }
+
+    RubricState Rubric::getState() const {
+        return RubricState{
+            .id = m_id,
+            .name = m_name,
+            .max_total_score = m_max_score,
+            .criteria = std::move(getCriteria())
+        };
     }
 
     const Criterion *Rubric::findCriterion(const CriterionId criterion_id) const {
@@ -33,17 +31,18 @@ namespace pos::domain {
         return &it->second;
     }
 
-    CriterionId Rubric::addCriterion(const Name& name, MaxCriterionScore max_score, CriterionWeight weight) {
-        if (m_next_criterion_id.value + 1 == 0) { // Check for overflow
-            throw std::overflow_error("Cannot add more criteria: maximum number of criteria reached");
+    std::vector<Criterion> Rubric::getCriteria() const {
+        std::vector<Criterion> criteria;
+        for (const auto &criterion: m_criteria | std::views::values) {
+            criteria.push_back(criterion);
         }
+        return criteria;
+    }
 
-        auto criterion_id = CriterionId{m_next_criterion_id.value};
-        if (m_criteria.emplace(criterion_id, Criterion(criterion_id, name, max_score, weight)).second) {
-            m_next_criterion_id.value++;
-            return criterion_id;
+    void Rubric::addCriterion(CriterionId criterion_id, const Name& name, MaxCriterionScore max_score, CriterionWeight weight) {
+        if (!m_criteria.emplace(criterion_id, Criterion(criterion_id, name, max_score, weight)).second) {
+            throw std::runtime_error("Failed to add criterion: ID already exists");
         }
-        throw std::runtime_error("Failed to add criterion: ID already exists");
     }
 
     void Rubric::renameCriterion(const CriterionId criterion_id, const Name& newName) {

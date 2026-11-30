@@ -1,6 +1,5 @@
 #include "remove_student.hpp"
 #include "../../domain/student/student_lifecycle_service.hpp"
-#include "../../domain/ids.hpp"
 
 namespace pos::application::student {
     void RemoveStudent::execute(RemoveStudentRequest request) {

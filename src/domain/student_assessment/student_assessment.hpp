@@ -1,6 +1,7 @@
 #pragma once
 
 #include <map>
+#include <optional>
 
 #include "../ids.hpp"
 #include "../rubric/rubric.hpp"
@@ -20,11 +21,14 @@ namespace pos::domain {
             return m_id;
         }
 
+        [[nodiscard]] AssessmentState getState() const;
+
         void recordEvaluation(const Rubric& rubric, CriterionId criterion_id, EvaluationScore score);
         void correctEvaluation(const Rubric& rubric, CriterionId criterion_id, EvaluationScore score);
         void cancelEvaluation(const Rubric& rubric, CriterionId criterion_id);
 
         [[nodiscard]] bool hasEvaluation(const Rubric& rubric, CriterionId criterion_id) const;
+        [[nodiscard]] std::optional<EvaluationScore> getEvaluation(const Rubric& rubric, CriterionId criterion_id) const;
     private:
 
 

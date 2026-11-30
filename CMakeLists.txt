@@ -35,4 +35,36 @@ add_executable(pos src/main.cpp
         src/application/student/rename_student.cpp
         src/application/student/list_students.hpp
         src/application/student/list_students.cpp
+        src/application/rubric/add_rubric.hpp
+        src/application/rubric/add_rubric.cpp
+        src/application/rubric/rename_rubric.hpp
+        src/application/rubric/rename_rubric.cpp
+        src/application/rubric/change_rubric_settings.hpp
+        src/application/rubric/change_rubric_settings.cpp
+        src/application/rubric/remove_rubric.hpp
+        src/application/rubric/remove_rubric.cpp
+        src/application/rubric/list_rubrics.hpp
+        src/application/rubric/list_rubrics.cpp
+        src/application/rubric/add_criterion.hpp
+        src/application/rubric/add_criterion.cpp
+        src/application/rubric/rename_criterion.hpp
+        src/application/rubric/rename_criterion.cpp
+        src/application/rubric/change_criterion_settings.hpp
+        src/application/rubric/change_criterion_settings.cpp
+        src/application/rubric/remove_criterion.hpp
+        src/application/rubric/remove_criterion.cpp
+        src/application/rubric/list_rubric_criteria.hpp
+        src/application/rubric/list_rubric_criteria.cpp
+        src/application/student_assessment/record_evaluation.cpp
+        src/application/student_assessment/record_evaluation.hpp
+        src/application/student_assessment/correct_evaluation.cpp
+        src/application/student_assessment/correct_evaluation.hpp
+        src/application/student_assessment/cancel_evaluation.cpp
+        src/application/student_assessment/cancel_evaluation.hpp
+        src/application/student_assessment/enroll_student_in_rubric.cpp
+        src/application/student_assessment/enroll_student_in_rubric.hpp
+        src/application/student_assessment/unenroll_student_from_rubric.cpp
+        src/application/student_assessment/unenroll_student_from_rubric.hpp
+        src/application/student_assessment/list_student_evaluations_in_rubric.cpp
+        src/application/student_assessment/list_student_evaluations_in_rubric.hpp
 )

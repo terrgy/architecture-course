@@ -11,7 +11,6 @@ namespace pos::domain {
             : m_rubric_repo(rubric_repo), m_assessment_repo(assessment_repo) {
         }
 
-        [[nodiscard]] RubricId registerRubric(const Name& name, MaxTotalScore max_score) const;
         void removeRubric(RubricId id) const;
 
     private:

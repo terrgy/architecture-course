@@ -15,6 +15,13 @@ namespace pos::domain {
         }
     }
 
+    AssessmentState StudentAssessment::getState() const {
+        return AssessmentState{
+            .id = m_id,
+            .evaluations = m_evaluations
+        };
+    }
+
     void StudentAssessment::recordEvaluation(const Rubric &rubric, const CriterionId criterion_id,
                                              EvaluationScore score) {
         validateRubric(rubric);
@@ -55,6 +62,13 @@ namespace pos::domain {
         validateRubric(rubric);
         validateCriterion(rubric, criterion_id);
         return hasEvaluation(criterion_id);
+    }
+
+    std::optional<EvaluationScore> StudentAssessment::getEvaluation(const Rubric &rubric, const CriterionId criterion_id) const {
+        if (!hasEvaluation(rubric, criterion_id)) {
+            return std::nullopt;
+        }
+        return m_evaluations.at(criterion_id);
     }
 
     void StudentAssessment::validateRubric(const Rubric &rubric) const {

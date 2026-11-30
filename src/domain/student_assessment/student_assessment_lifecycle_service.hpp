@@ -12,7 +12,7 @@ namespace pos::domain {
         }
 
         StudentAssessmentId enrollStudentInRubric(StudentId student_id, RubricId rubric_id);
-        void unenrollStudentFromRubric(StudentAssessmentId);
+        void unenrollStudentFromRubric(StudentAssessmentId assessment_id);
 
     private:
         StudentAssessmentRepository& m_assessment_repo;

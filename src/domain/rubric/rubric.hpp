@@ -4,6 +4,7 @@
 #include <map>
 #include <vector>
 #include <cmath>
+#include <ranges>
 
 #include "../ids.hpp"
 #include "criterion.hpp"
@@ -14,14 +15,13 @@ namespace pos::domain {
         RubricId id;
         Name name;
         MaxTotalScore max_total_score;
-        CriterionId next_criterion_id;
         std::vector<Criterion> criteria;
     };
 
     class Rubric {
     public:
         Rubric(RubricId id, const Name& name, MaxTotalScore max_score) : Rubric(RubricState{
-            id, name, max_score, CriterionId{0}, {}
+            id, name, max_score, {}
         }) {
         }
 
@@ -39,18 +39,21 @@ namespace pos::domain {
             return m_id;
         }
 
+        [[nodiscard]] RubricState getState() const;
+
         [[nodiscard]] const Criterion *findCriterion(CriterionId criterion_id) const;
 
-        CriterionId addCriterion(const Name& name, MaxCriterionScore max_score, CriterionWeight weight);
+        [[nodiscard]] std::vector<Criterion> getCriteria() const;
+
+        void addCriterion(CriterionId criterion_id, const Name& name, MaxCriterionScore max_score, CriterionWeight weight);
 
         void renameCriterion(CriterionId criterion_id, const Name& newName);
-
 
         void rename(const Name& newName) {
             m_name = newName;
         }
 
-        void changeMaxScore(MaxTotalScore new_max_score) {
+        void changeRubricSettings(MaxTotalScore new_max_score) {
             m_max_score = new_max_score;
         }
 
@@ -69,6 +72,5 @@ namespace pos::domain {
         Name m_name;
         MaxTotalScore m_max_score;
         std::map<CriterionId, Criterion> m_criteria;
-        CriterionId m_next_criterion_id;
     };
 }
