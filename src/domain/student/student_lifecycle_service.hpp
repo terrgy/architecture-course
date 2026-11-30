@@ -11,7 +11,6 @@ namespace pos::domain {
             : m_students_repo(student_repo), m_assessment_repo(assessment_repo) {
         }
 
-        [[nodiscard]] StudentId registerStudent(const Name& name) const;
         void removeStudent(StudentId id) const;
 
     private:

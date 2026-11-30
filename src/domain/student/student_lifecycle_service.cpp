@@ -4,12 +4,6 @@
 #include "student.hpp"
 
 namespace pos::domain {
-    StudentId StudentLifecycleService::registerStudent(const Name& name) const {
-        const StudentId id = m_students_repo.nextId();
-        m_students_repo.add(Student{id, name});
-        return id;
-    }
-
     void StudentLifecycleService::removeStudent(StudentId id) const {
         if (!m_students_repo.exists(id)) {
             throw std::domain_error("Student not found");

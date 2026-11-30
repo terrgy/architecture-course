@@ -18,7 +18,7 @@ namespace pos::domain {
             return m_name;
         }
 
-        void changeName(const Name& newName) {
+        void rename(const Name& newName) {
             m_name = newName;
         }
 
