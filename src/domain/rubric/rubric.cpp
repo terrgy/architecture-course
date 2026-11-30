@@ -51,14 +51,9 @@ namespace pos::domain {
         criterion.rename(newName);
     }
 
-    void Rubric::changeMaxCriterionScore(const CriterionId criterion_id, const MaxCriterionScore new_max_score) {
+    void Rubric::changeCriterionSettings(CriterionId criterion_id, MaxCriterionScore new_max_score, CriterionWeight new_weight) {;
         auto &criterion = validateCriterion(findMutableCriterion(criterion_id));
-        criterion.changeMaxScore(new_max_score);
-    }
-
-    void Rubric::changeCriterionWeight(const CriterionId criterion_id, CriterionWeight new_weight) {
-        auto &criterion = validateCriterion(findMutableCriterion(criterion_id));
-        criterion.changeWeight(new_weight);
+        criterion.changeSettings(new_max_score, new_weight);
     }
 
     void Rubric::removeCriterion(const CriterionId criterion_id) {

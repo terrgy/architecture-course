@@ -45,11 +45,6 @@ namespace pos::domain {
 
         void renameCriterion(CriterionId criterion_id, const Name& newName);
 
-        void changeMaxCriterionScore(CriterionId criterion_id, MaxCriterionScore new_max_score);
-
-        void changeCriterionWeight(CriterionId criterion_id, CriterionWeight new_weight);
-
-        void removeCriterion(CriterionId criterion_id);
 
         void rename(const Name& newName) {
             m_name = newName;
@@ -63,6 +58,12 @@ namespace pos::domain {
         [[nodiscard]] Criterion *findMutableCriterion(CriterionId criterion_id);
 
         static Criterion &validateCriterion(Criterion *criterion);
+
+        void changeCriterionSettings(CriterionId criterion_id, MaxCriterionScore new_max_score, CriterionWeight new_weight);
+
+        void removeCriterion(CriterionId criterion_id);
+
+        friend class CriterionChangesService;
 
         RubricId m_id;
         Name m_name;

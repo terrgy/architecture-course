@@ -33,15 +33,14 @@ namespace pos::domain {
             m_name = newName;
         }
 
-        void changeMaxScore(MaxCriterionScore new_max_score) {
+    private:
+        void changeSettings(MaxCriterionScore new_max_score, CriterionWeight new_weight) {
             m_max_score = new_max_score;
-        }
-
-        void changeWeight(CriterionWeight new_weight) {
             m_weight = new_weight;
         }
 
-    private:
+        friend class Rubric;
+
         CriterionId m_id;
         Name m_name;
         MaxCriterionScore m_max_score;

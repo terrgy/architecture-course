@@ -15,4 +15,7 @@ add_executable(pos src/main.cpp
         src/domain/scores.hpp
         src/domain/rubric/criterion.hpp
         src/domain/rubric/criterion_weight.hpp
+        src/domain/rubric/criterion_changes_service.hpp
+        src/domain/rubric/criterion_changes_service.cpp
+        src/domain/student_assessment/student_assessment_repository.hpp
 )
