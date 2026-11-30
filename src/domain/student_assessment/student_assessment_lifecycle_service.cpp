@@ -32,6 +32,10 @@ namespace pos::domain {
             throw std::domain_error("Student is not enrolled in this rubric");
         }
 
+        if (m_assessment_repo.hasEvaluationsFor(id)) {
+            throw std::domain_error("Cannot unenroll student from rubric with recorded evaluations");
+        }
+
         m_assessment_repo.remove(id);
     }
 }
