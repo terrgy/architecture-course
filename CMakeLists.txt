@@ -21,4 +21,7 @@ add_executable(pos src/main.cpp
         src/domain/student/student_repository.hpp
         src/domain/student/student_lifecycle_service.hpp
         src/domain/student/student_lifecycle_service.cpp
+        src/domain/rubric/rubric_lifecycle_service.hpp
+        src/domain/rubric/rubric_lifecycle_service.cpp
+        src/domain/rubric/rubric_repository.hpp
 )

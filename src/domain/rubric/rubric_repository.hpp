@@ -1,0 +1,16 @@
+#pragma once
+
+#include "rubric.hpp"
+
+namespace pos::domain {
+    class RubricRepository {
+    public:
+        virtual ~RubricRepository() = default;
+
+        [[nodiscard]] virtual RubricId nextId() = 0;
+        [[nodiscard]] virtual bool exists(RubricId id) const = 0;
+
+        virtual void add(const Rubric& rubric) = 0;
+        virtual void remove(RubricId id) = 0;
+    };
+}
