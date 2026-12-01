@@ -1,3 +1,7 @@
+#include "support/rubric_fixtures.hpp"
+
+namespace fixtures = pos::test_support;
+
 #include <gmock/gmock.h>
 
 #include <stdexcept>
@@ -103,8 +107,8 @@ namespace pos::domain::test {
 
         TEST_F(StudentAssessmentLifecycleServiceTest, RecordedZeroBlocksUnenrollment) {
             const CriterionId homework_id{3};
-            Rubric rubric{kAssessmentId.rubric_id, Name{"Course"}, MaxTotalScore{30}};
-            rubric.addCriterion(homework_id, Name{"Homework"}, MaxCriterionScore{10}, CriterionWeight{2});
+            Rubric rubric = fixtures::weightedRubric(kAssessmentId.rubric_id, Name{"Course"}, MaxTotalScore{30});
+            fixtures::addWeightedCriterion(rubric, homework_id, Name{"Homework"}, MaxCriterionScore{10}, CriterionWeight{2});
             StudentAssessment assessment{kAssessmentId};
             assessment.recordEvaluation(rubric, homework_id, EvaluationScore{0});
 

@@ -16,6 +16,7 @@ namespace pos::infrastructure::repo::sqlite {
         Statement(const Statement&) = delete;
         Statement& operator=(const Statement&) = delete;
 
+        void bindNull(int column);
         void bindText(int column, std::string_view value);
         void bindReal(int column, double value);
         bool next();

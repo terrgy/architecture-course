@@ -1,3 +1,7 @@
+#include "support/rubric_fixtures.hpp"
+
+namespace fixtures = pos::test_support;
+
 #include <gtest/gtest.h>
 
 #include <cmath>
@@ -15,11 +19,11 @@ namespace pos::domain::test {
         class StudentAssessmentTest : public ::testing::Test {
         protected:
             void SetUp() override {
-                rubric.addCriterion(kHomeworkId, Name{"Homework"}, MaxCriterionScore{10}, CriterionWeight{1});
-                rubric.addCriterion(kProjectId, Name{"Project"}, MaxCriterionScore{20}, CriterionWeight{2});
+                fixtures::addWeightedCriterion(rubric, kHomeworkId, Name{"Homework"}, MaxCriterionScore{10}, CriterionWeight{1});
+                fixtures::addWeightedCriterion(rubric, kProjectId, Name{"Project"}, MaxCriterionScore{20}, CriterionWeight{2});
             }
 
-            Rubric rubric{kAssessmentId.rubric_id, Name{"Course"}, MaxTotalScore{30}};
+            Rubric rubric = fixtures::weightedRubric(kAssessmentId.rubric_id, Name{"Course"}, MaxTotalScore{30});
             StudentAssessment assessment{kAssessmentId};
         };
 

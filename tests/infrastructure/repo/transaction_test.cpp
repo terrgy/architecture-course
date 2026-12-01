@@ -1,3 +1,7 @@
+#include "support/rubric_fixtures.hpp"
+
+namespace fixtures = pos::test_support;
+
 #include "repository_fixture.hpp"
 
 #include <chrono>
@@ -23,8 +27,8 @@ namespace pos::infrastructure::repo::test {
                 auto scope = factory->begin();
                 scope->students().add(Student{empty_id.student_id, name});
                 scope->students().add(Student{graded_id.student_id, name});
-                Rubric rubric{empty_id.rubric_id, name, MaxTotalScore{1e308}};
-                rubric.addCriterion(criterion_id, name, MaxCriterionScore{small}, CriterionWeight{small});
+                Rubric rubric = fixtures::weightedRubric(empty_id.rubric_id, name, MaxTotalScore{1e308});
+                fixtures::addWeightedCriterion(rubric, criterion_id, name, MaxCriterionScore{small}, CriterionWeight{small});
                 scope->rubrics().add(rubric);
                 scope->assessments().add(StudentAssessment{empty_id});
                 StudentAssessment graded{graded_id};
@@ -43,10 +47,10 @@ namespace pos::infrastructure::repo::test {
             const auto rubric = scope->rubrics().findById(empty_id.rubric_id);
             ASSERT_TRUE(rubric);
             EXPECT_EQ(rubric->getName().getValue(), name.getValue());
-            EXPECT_EQ(rubric->getMaxTotalScore().getValue(), 1e308);
+            EXPECT_EQ(rubric->gradingScale().maximum().getValue(), 1e308);
             ASSERT_NE(rubric->findCriterion(criterion_id), nullptr);
             EXPECT_EQ(rubric->findCriterion(criterion_id)->getMaxScore().getValue(), small);
-            EXPECT_EQ(rubric->findCriterion(criterion_id)->getWeight().getValue(), small);
+            EXPECT_EQ(fixtures::weights(*rubric).at(criterion_id).getValue(), small);
 
             const auto assessments = scope->assessments().findAllByRubricId(empty_id.rubric_id);
             ASSERT_EQ(assessments.size(), 2u);
@@ -70,7 +74,7 @@ namespace pos::infrastructure::repo::test {
                 scope->students().add(Student{student_id, Name{"Ada"}});
                 scope->students().remove(student_id);
                 for (const auto id : {first_id, second_id}) {
-                    scope->rubrics().add(Rubric{id, Name{"Lab"}, MaxTotalScore{10}});
+                    scope->rubrics().add(fixtures::weightedRubric(id, Name{"Lab"}, MaxTotalScore{10}));
                 }
                 EXPECT_EQ(scope->rubrics().nextCriterionId(first_id), CriterionId{1});
                 EXPECT_EQ(scope->rubrics().nextCriterionId(second_id), CriterionId{1});
@@ -99,7 +103,7 @@ namespace pos::infrastructure::repo::test {
             auto factory = makeFactory();
             auto scope = factory->begin();
             const Student student{StudentId{1}, Name{"Ada"}};
-            const Rubric rubric{RubricId{1}, Name{"Lab"}, MaxTotalScore{10}};
+            const Rubric rubric = fixtures::weightedRubric(RubricId{1}, Name{"Lab"}, MaxTotalScore{10});
             const StudentAssessment assessment{{student.getId(), rubric.getId()}};
 
             EXPECT_THROW(scope->students().update(student), std::out_of_range);
@@ -129,10 +133,10 @@ namespace pos::infrastructure::repo::test {
         TEST_P(TransactionTest, RollsBackFirstDeletionWhenTheSecondWriteFails) {
             auto factory = makeFactory();
             const StudentId student_id{1};
-            const Rubric empty_rubric{RubricId{1}, Name{"Lab"}, MaxTotalScore{10}};
-            Rubric graded_rubric{RubricId{2}, Name{"Exam"}, MaxTotalScore{10}};
+            const Rubric empty_rubric = fixtures::weightedRubric(RubricId{1}, Name{"Lab"}, MaxTotalScore{10});
+            Rubric graded_rubric = fixtures::weightedRubric(RubricId{2}, Name{"Exam"}, MaxTotalScore{10});
             const CriterionId criterion_id{1};
-            graded_rubric.addCriterion(criterion_id, Name{"Question"}, MaxCriterionScore{10}, CriterionWeight{1});
+            fixtures::addWeightedCriterion(graded_rubric, criterion_id, Name{"Question"}, MaxCriterionScore{10}, CriterionWeight{1});
             const StudentAssessmentId empty_id{student_id, empty_rubric.getId()};
             const StudentAssessmentId graded_id{student_id, graded_rubric.getId()};
             {
@@ -169,8 +173,8 @@ namespace pos::infrastructure::repo::test {
             const RubricId rubric_id{1};
             const CriterionId criterion_id{1};
             const StudentAssessmentId assessment_id{student_id, rubric_id};
-            Rubric original{rubric_id, Name{"Original"}, MaxTotalScore{10}};
-            original.addCriterion(criterion_id, Name{"Question"}, MaxCriterionScore{10}, CriterionWeight{1});
+            Rubric original = fixtures::weightedRubric(rubric_id, Name{"Original"}, MaxTotalScore{10});
+            fixtures::addWeightedCriterion(original, criterion_id, Name{"Question"}, MaxCriterionScore{10}, CriterionWeight{1});
             StudentAssessment assessment{assessment_id};
             assessment.recordEvaluation(original, criterion_id, EvaluationScore{0});
             {
@@ -184,7 +188,7 @@ namespace pos::infrastructure::repo::test {
             {
                 auto scope = factory->begin();
                 scope->students().update(Student{student_id, Name{"After"}});
-                const Rubric replacement{rubric_id, Name{"Replacement"}, MaxTotalScore{20}};
+                const Rubric replacement = fixtures::weightedRubric(rubric_id, Name{"Replacement"}, MaxTotalScore{20});
                 EXPECT_THROW(scope->rubrics().update(replacement), std::runtime_error);
                 scope->commit();
             }
@@ -193,7 +197,7 @@ namespace pos::infrastructure::repo::test {
             const auto rubric = scope->rubrics().findById(rubric_id);
             ASSERT_TRUE(rubric);
             EXPECT_EQ(rubric->getName().getValue(), "Original");
-            EXPECT_EQ(rubric->getMaxTotalScore().getValue(), 10);
+            EXPECT_EQ(rubric->gradingScale().maximum().getValue(), 10);
             EXPECT_NE(rubric->findCriterion(criterion_id), nullptr);
             EXPECT_TRUE(scope->assessments().hasEvaluationsFor(assessment_id));
             const auto student = scope->students().findById(student_id);

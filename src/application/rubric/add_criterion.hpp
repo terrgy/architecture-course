@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <string>
 
 #include "../transaction.hpp"
@@ -10,7 +11,7 @@ namespace pos::application::rubric {
         std::uint64_t rubric_id;
         std::string name;
         double max_criterion_score;
-        double weight;
+        std::optional<double> weight;
     };
 
     struct AddCriterionResult {

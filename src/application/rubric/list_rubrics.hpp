@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <vector>
 #include <string>
+#include "calculation_settings.hpp"
 
 #include "../transaction.hpp"
 
@@ -11,6 +12,8 @@ namespace pos::application::rubric {
         std::uint64_t rubric_id;
         std::string name;
         double max_total_score;
+        FractionSettings fraction;
+        ScaleSettings scale;
     };
 
     struct ListRubricsResult {

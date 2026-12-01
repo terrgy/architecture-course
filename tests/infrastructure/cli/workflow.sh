@@ -90,3 +90,33 @@ if [[ $2 == sqlite ]]; then
 elif [[ $2 == csv ]]; then
     [[ -f 'csv store/CURRENT' && ! -e db.sqlite3 ]]
 fi
+
+# Calculation policies persist across separate process launches.
+expect 0 'Added rubric 2' rubric add --name Marks --max 10 --fraction equal --scale integer --min 2 --rounding nearest
+expect 0 'Enrolled student 2' enrollment add --student 2 --rubric 2
+expect 0 'Unavailable (no criteria)' total show --student 2 --rubric 2
+expect 1 'no criterion weights' criterion add --rubric 2 --name Invalid --max 10 --weight 1
+expect 0 'Added criterion 1' criterion add --rubric 2 --name Homework --max 10
+expect 0 'Added criterion 2' criterion add --rubric 2 --name Exam --max 100
+expect 0 '2 / 10' total show --student 2 --rubric 2
+expect 0 'Grade recorded' grade record --student 2 --rubric 2 --criterion 1 --score 5
+expect 0 'Grade recorded' grade record --student 2 --rubric 2 --criterion 2 --score 80
+expect 0 '7 / 10' total show --student 2 --rubric 2
+expect 0 'Updated calculation' rubric configure --rubric 2 --scale rounded --max 10 --rounding floor
+expect 0 '6 / 10' total show --student 2 --rubric 2
+expect 1 'exactly one weight' rubric configure --rubric 2 --fraction weighted --weight 1:1
+expect 0 '6 / 10' total show --student 2 --rubric 2
+expect 0 'Updated calculation' rubric configure --rubric 2 --fraction weighted --weight 1:1 --weight 2:3
+expect 0 '7 / 10' total show --student 2 --rubric 2
+expect 0 'Updated calculation' rubric configure --rubric 2 --scale rounded --max 10 --rounding ceil
+expect 0 '8 / 10' total show --student 2 --rubric 2
+expect 0 'Exported 1' total export --rubric 2 --output marks.csv
+[[ $(cat marks.csv) == *'2,Grace,2,Marks,8,10'* ]]
+expect 0 'Updated calculation' rubric configure --rubric 2 --fraction equal --scale continuous --max 100
+expect 0 '65 / 100' total show --student 2 --rubric 2
+expect 0 'n/a (equal average)' criterion list --rubric 2
+expect 1 'Invalid grading scale configuration' rubric configure --rubric 2 --scale continuous --max 100 --rounding floor
+expect 1 'Integer scales require integer bounds' rubric configure --rubric 2 --scale rounded --max 9.5
+expect 1 'Duplicate criterion weight' rubric configure --rubric 2 --fraction weighted --weight 1:1 --weight 1:2
+expect 1 'requires --max' rubric configure --rubric 2 --scale integer --min 2
+expect 0 '65 / 100' total show --student 2 --rubric 2

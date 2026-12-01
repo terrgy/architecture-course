@@ -1,11 +1,12 @@
 #include "change_criterion_settings.hpp"
+#include "criterion_calculation.hpp"
 
 #include "../../domain/rubric/criterion_changes_service.hpp"
 
 namespace pos::application::rubric {
     void ChangeCriterionSettings::execute(ChangeCriterionSettingsRequest request) {
         const domain::MaxCriterionScore new_max_criterion_score(request.new_max_criterion_score);
-        const domain::CriterionWeight new_weight(request.new_weight);
+        const auto new_weight = request.new_weight ? std::optional{domain::CriterionWeight{*request.new_weight}} : std::nullopt;
 
         const auto transaction = m_transactions.begin();
 
@@ -17,7 +18,10 @@ namespace pos::application::rubric {
         domain::CriterionChangesService service{
             transaction->assessments()
         };
-        service.changeSettings(*rubric, domain::CriterionId(request.criterion_id), new_max_criterion_score, new_weight);
+        const domain::CriterionId id{request.criterion_id};
+        auto strategy = configureCriterionCalculation(rubric->fractionStrategy(), id, new_weight);
+        service.changeMaximum(*rubric, id, new_max_criterion_score);
+        rubric->changeFractionStrategy(std::move(strategy));
         transaction->rubrics().update(*rubric);
 
         transaction->commit();

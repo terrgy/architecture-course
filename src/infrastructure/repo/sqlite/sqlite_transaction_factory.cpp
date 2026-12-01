@@ -27,14 +27,18 @@ namespace pos::infrastructure::repo {
                 id TEXT PRIMARY KEY NOT NULL,
                 name TEXT NOT NULL,
                 maximum REAL NOT NULL,
-                last_criterion_id TEXT NOT NULL
+                last_criterion_id TEXT NOT NULL,
+                fraction_method TEXT NOT NULL DEFAULT 'weighted',
+                scale_method TEXT NOT NULL DEFAULT 'continuous',
+                minimum REAL,
+                rounding TEXT
             );
             CREATE TABLE criteria (
                 rubric_id TEXT NOT NULL REFERENCES rubrics(id) ON DELETE CASCADE,
                 id TEXT NOT NULL,
                 name TEXT NOT NULL,
                 maximum REAL NOT NULL,
-                weight REAL NOT NULL,
+                weight REAL,
                 PRIMARY KEY (rubric_id, id)
             );
             CREATE TABLE enrollments (
@@ -55,7 +59,42 @@ namespace pos::infrastructure::repo {
             CREATE INDEX evaluations_by_criterion ON evaluations(rubric_id, criterion_id);
 
             PRAGMA application_id = 0x504f5300;
-            PRAGMA user_version = 1;
+            PRAGMA user_version = 2;
+        )sql";
+
+        // Connection has already begun a transaction. Rebuild the dependent tables
+        // together so a failed migration leaves the complete version-1 store intact.
+        constexpr auto migrate_v1 = R"sql(
+            ALTER TABLE rubrics ADD COLUMN fraction_method TEXT NOT NULL DEFAULT 'weighted';
+            ALTER TABLE rubrics ADD COLUMN scale_method TEXT NOT NULL DEFAULT 'continuous';
+            ALTER TABLE rubrics ADD COLUMN minimum REAL;
+            ALTER TABLE rubrics ADD COLUMN rounding TEXT;
+            CREATE TEMP TABLE saved_evaluations AS SELECT * FROM evaluations;
+            DROP TABLE evaluations;
+            CREATE TABLE criteria_v2 (
+                rubric_id TEXT NOT NULL REFERENCES rubrics(id) ON DELETE CASCADE,
+                id TEXT NOT NULL,
+                name TEXT NOT NULL,
+                maximum REAL NOT NULL,
+                weight REAL,
+                PRIMARY KEY (rubric_id, id)
+            );
+            INSERT INTO criteria_v2 SELECT * FROM criteria;
+            DROP TABLE criteria;
+            ALTER TABLE criteria_v2 RENAME TO criteria;
+            CREATE TABLE evaluations (
+                student_id TEXT NOT NULL,
+                rubric_id TEXT NOT NULL,
+                criterion_id TEXT NOT NULL,
+                score REAL NOT NULL,
+                PRIMARY KEY (student_id, rubric_id, criterion_id),
+                FOREIGN KEY (student_id, rubric_id) REFERENCES enrollments(student_id, rubric_id),
+                FOREIGN KEY (rubric_id, criterion_id) REFERENCES criteria(rubric_id, id)
+            );
+            INSERT INTO evaluations SELECT * FROM saved_evaluations;
+            DROP TABLE saved_evaluations;
+            CREATE INDEX evaluations_by_criterion ON evaluations(rubric_id, criterion_id);
+            PRAGMA user_version = 2;
         )sql";
 
         int readPragma(const Connection& connection, const char* pragma) {
@@ -74,7 +113,9 @@ namespace pos::infrastructure::repo {
             const auto version = readPragma(connection, "PRAGMA user_version");
             if (application_id == 0 && version == 0) {
                 connection.execute(schema);
-            } else if (application_id != 0x504f5300 || version != 1) {
+            } else if (application_id == 0x504f5300 && version == 1) {
+                connection.execute(migrate_v1);
+            } else if (application_id != 0x504f5300 || version != 2) {
                 throw std::runtime_error("Unsupported SQLite store format");
             }
         }

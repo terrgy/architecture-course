@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <string>
 #include <string_view>
+#include <optional>
 
 namespace pos::infrastructure::cli {
     inline CLI::App& addGroup(CLI::App& root, const char* name, const char* description) {
@@ -35,4 +36,17 @@ namespace pos::infrastructure::cli {
             }
         }, description)->type_name("NUMBER")->required();
     }
+    inline void addOptionalNumberOption(CLI::App& command, const char* option,
+                                        std::optional<double>& number, const char* description) {
+        command.add_option_function<std::string>(option, [&number, option](std::string_view value) {
+            if (value.starts_with('+') && !value.substr(1).starts_with('-')) value.remove_prefix(1);
+            double parsed;
+            const auto end = value.data() + value.size();
+            const auto result = std::from_chars(value.data(), end, parsed);
+            if (result.ec != std::errc{} || result.ptr != end)
+                throw CLI::ValidationError(option, "Expected a number representable as a double");
+            number = parsed;
+        }, description)->type_name("NUMBER");
+    }
+
 }

@@ -18,6 +18,9 @@ add_executable(pos_domain_tests
     domain/student_assessment/student_assessment_test.cpp
     domain/student_assessment/student_assessment_lifecycle_service_test.cpp
     domain/total/total_calculator_test.cpp
+    domain/total/grading_scale_test.cpp
+    domain/total/strategy_value_test.cpp
+    domain/rubric/calculation_policy_test.cpp
 )
 target_include_directories(pos_domain_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(pos_domain_tests PRIVATE pos_domain GTest::gmock GTest::gtest_main)

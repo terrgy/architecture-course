@@ -22,6 +22,7 @@ else()
 endif()
 
 add_library(pos_repositories STATIC
+    calculation_codec.cpp
     csv/csv_format.cpp
     csv/csv_snapshot.cpp
     csv/csv_transaction_factory.cpp
@@ -33,3 +34,6 @@ add_library(pos_repositories STATIC
 )
 target_include_directories(pos_repositories PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(pos_repositories PUBLIC pos_application PRIVATE ${pos_sqlite_target})
+
+# Adapter integration tests also exercise migration through the native connection.
+set(pos_sqlite_target "${pos_sqlite_target}" PARENT_SCOPE)

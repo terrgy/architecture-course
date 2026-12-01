@@ -1,4 +1,5 @@
 #include "change_rubric_settings.hpp"
+#include "calculation_settings.hpp"
 
 
 namespace pos::application::rubric {
@@ -11,7 +12,9 @@ namespace pos::application::rubric {
         if (!rubric) {
             throw std::domain_error("Rubric not found");
         }
-        rubric->changeRubricSettings(new_max_score);
+        auto settings = toSettings(rubric->gradingScale());
+        settings.maximum = new_max_score.getValue();
+        rubric->changeGradingScale(makeGradingScale(settings));
         transaction->rubrics().update(*rubric);
 
         transaction->commit();

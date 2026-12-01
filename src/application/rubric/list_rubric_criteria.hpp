@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <vector>
 #include <string>
 
@@ -16,7 +17,7 @@ namespace pos::application::rubric {
         std::uint64_t criterion_id;
         std::string name;
         double max_criterion_score;
-        double weight;
+        std::optional<double> weight;
     };
 
     struct ListRubricCriteriaResult {

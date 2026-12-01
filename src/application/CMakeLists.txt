@@ -4,6 +4,9 @@ add_library(pos_application STATIC
     student/remove_student.cpp
     student/rename_student.cpp
 
+    rubric/calculation_settings.cpp
+    rubric/criterion_calculation.cpp
+    rubric/configure_rubric_calculation.cpp
     rubric/add_rubric.cpp
     rubric/change_rubric_settings.cpp
     rubric/list_rubrics.cpp

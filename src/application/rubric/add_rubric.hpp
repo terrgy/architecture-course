@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <string>
+#include "calculation_settings.hpp"
 
 #include "../transaction.hpp"
 
@@ -9,6 +10,10 @@ namespace pos::application::rubric {
     struct AddRubricRequest {
         std::string name;
         double max_total_score;
+        std::string fraction_method = "weighted";
+        std::string scale_method = "continuous";
+        std::optional<double> minimum;
+        std::optional<std::string> rounding;
     };
 
     struct AddRubricResult {

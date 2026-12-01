@@ -20,6 +20,9 @@ namespace pos::infrastructure::repo::sqlite {
 
     private:
         std::vector<domain::Criterion> readCriteria(domain::RubricId rubric_id) const;
+        domain::Rubric readRubric(domain::RubricId id, const std::string& name, double maximum,
+                                 const std::string& fraction, const std::string& scale,
+                                 std::optional<double> minimum, std::optional<std::string> rounding) const;
         void saveCriteria(const domain::RubricState& rubric);
 
         Connection& m_connection;

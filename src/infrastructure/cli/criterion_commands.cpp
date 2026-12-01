@@ -14,7 +14,7 @@ namespace pos::infrastructure::cli {
         addIdOption(add, "--rubric", m_add_request.rubric_id, "Rubric ID");
         add.add_option("--name", m_add_request.name, "Criterion name")->required();
         addNumberOption(add, "--max", m_add_request.max_criterion_score, "Maximum criterion score");
-        addNumberOption(add, "--weight", m_add_request.weight, "Relative weight");
+        addOptionalNumberOption(add, "--weight", m_add_request.weight, "Relative weight");
         add.callback([this, &out] {
             const auto result = m_add.execute(m_add_request);
             out << "Added criterion " << result.criterion_id << " to rubric " << m_add_request.rubric_id << '\n';
@@ -30,7 +30,7 @@ namespace pos::infrastructure::cli {
             for (const auto& criterion : result.criteria) {
                 out << criterion.criterion_id << '\t' << std::quoted(criterion.name)
                     << "\tmax " << formatScore(criterion.max_criterion_score)
-                    << "\tweight " << formatScore(criterion.weight) << '\n';
+                    << "\tweight " << (criterion.weight ? formatScore(*criterion.weight) : "n/a (equal average)") << '\n';
             }
         });
 
@@ -47,7 +47,7 @@ namespace pos::infrastructure::cli {
         addIdOption(configure, "--rubric", m_configure_request.rubric_id, "Rubric ID");
         addIdOption(configure, "--criterion", m_configure_request.criterion_id, "Criterion ID within the rubric");
         addNumberOption(configure, "--max", m_configure_request.new_max_criterion_score, "New maximum score");
-        addNumberOption(configure, "--weight", m_configure_request.new_weight, "New relative weight");
+        addOptionalNumberOption(configure, "--weight", m_configure_request.new_weight, "New relative weight");
         configure.callback([this, &out] {
             m_configure.execute(m_configure_request);
             out << "Updated settings for criterion " << m_configure_request.criterion_id << '\n';

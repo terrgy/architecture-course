@@ -1,3 +1,7 @@
+#include "support/rubric_fixtures.hpp"
+
+namespace fixtures = pos::test_support;
+
 #include <gtest/gtest.h>
 
 #include <stdexcept>
@@ -22,11 +26,11 @@ namespace pos::domain::test {
         class TotalCalculatorTest : public ::testing::Test {
         protected:
             void SetUp() override {
-                rubric.addCriterion(kHomeworkId, Name{"Homework"}, MaxCriterionScore{12}, CriterionWeight{2});
-                rubric.addCriterion(kProjectId, Name{"Project"}, MaxCriterionScore{8}, CriterionWeight{3});
+                fixtures::addWeightedCriterion(rubric, kHomeworkId, Name{"Homework"}, MaxCriterionScore{12}, CriterionWeight{2});
+                fixtures::addWeightedCriterion(rubric, kProjectId, Name{"Project"}, MaxCriterionScore{8}, CriterionWeight{3});
             }
 
-            Rubric rubric{kAssessmentId.rubric_id, Name{"Course"}, MaxTotalScore{40}};
+            Rubric rubric = fixtures::weightedRubric(kAssessmentId.rubric_id, Name{"Course"}, MaxTotalScore{40});
             StudentAssessment assessment{kAssessmentId};
         };
 
@@ -49,7 +53,7 @@ namespace pos::domain::test {
         }
 
         TEST_F(TotalCalculatorTest, ReturnsNoTotalForARubricWithoutCriteria) {
-            const Rubric empty{kAssessmentId.rubric_id, Name{"Course"}, MaxTotalScore{40}};
+            const Rubric empty = fixtures::weightedRubric(kAssessmentId.rubric_id, Name{"Course"}, MaxTotalScore{40});
 
             EXPECT_FALSE(TotalCalculator::calculateTotalScore(empty, assessment).has_value());
         }
@@ -61,7 +65,7 @@ namespace pos::domain::test {
         }
 
         TEST_F(TotalCalculatorTest, RejectsAssessmentForAnotherRubricEvenWhenRubricIsEmpty) {
-            const Rubric unrelated{RubricId{8}, Name{"Another Course"}, MaxTotalScore{40}};
+            const Rubric unrelated = fixtures::weightedRubric(RubricId{8}, Name{"Another Course"}, MaxTotalScore{40});
 
             EXPECT_THROW((void)TotalCalculator::calculateTotalScore(unrelated, assessment), std::invalid_argument);
         }
@@ -81,7 +85,7 @@ namespace pos::domain::test {
             assessment.recordEvaluation(rubric, kHomeworkId, EvaluationScore{3});
             assessment.recordEvaluation(rubric, kProjectId, EvaluationScore{6});
 
-            rubric.changeRubricSettings(MaxTotalScore{80});
+            rubric.changeGradingScale(fixtures::continuous(MaxTotalScore{80}));
 
             expectTotal(rubric, assessment, 44, 80);
         }
@@ -92,11 +96,12 @@ namespace pos::domain::test {
             const Rubric updated{RubricState{
                 .id = kAssessmentId.rubric_id,
                 .name = Name{"Course"},
-                .max_total_score = MaxTotalScore{40},
                 .criteria = {
-                    Criterion{kHomeworkId, Name{"Homework"}, MaxCriterionScore{6}, CriterionWeight{1}},
-                    Criterion{kProjectId, Name{"Project"}, MaxCriterionScore{8}, CriterionWeight{3}},
+                    Criterion{kHomeworkId, Name{"Homework"}, MaxCriterionScore{6}},
+                    Criterion{kProjectId, Name{"Project"}, MaxCriterionScore{8}},
                 },
+                .fractionStrategy = fixtures::weighted({{kHomeworkId, CriterionWeight{1}}, {kProjectId, CriterionWeight{3}}}),
+                .gradingScale = fixtures::continuous(MaxTotalScore{40}),
             }};
 
             // Homework now earns 1/2 at weight 1. Project still earns 3/4 at weight 3.
@@ -105,9 +110,9 @@ namespace pos::domain::test {
 
         TEST_F(TotalCalculatorTest, HandlesLargeFiniteWeightsAndScoresWithoutOverflow) {
             constexpr double maximum = 1e308;
-            Rubric large{kAssessmentId.rubric_id, Name{"Course"}, MaxTotalScore{maximum}};
-            large.addCriterion(kHomeworkId, Name{"Homework"}, MaxCriterionScore{maximum}, CriterionWeight{maximum});
-            large.addCriterion(kProjectId, Name{"Project"}, MaxCriterionScore{maximum}, CriterionWeight{maximum});
+            Rubric large = fixtures::weightedRubric(kAssessmentId.rubric_id, Name{"Course"}, MaxTotalScore{maximum});
+            fixtures::addWeightedCriterion(large, kHomeworkId, Name{"Homework"}, MaxCriterionScore{maximum}, CriterionWeight{maximum});
+            fixtures::addWeightedCriterion(large, kProjectId, Name{"Project"}, MaxCriterionScore{maximum}, CriterionWeight{maximum});
             assessment.recordEvaluation(large, kHomeworkId, EvaluationScore{5e307});
             assessment.recordEvaluation(large, kProjectId, EvaluationScore{maximum});
 
@@ -118,9 +123,9 @@ namespace pos::domain::test {
 
         TEST_P(FullCreditTest, EarnsExactlyTheRubricMaximumWithUnequalWeights) {
             const double maximum = GetParam();
-            Rubric rubric{kAssessmentId.rubric_id, Name{"Course"}, MaxTotalScore{maximum}};
-            rubric.addCriterion(kHomeworkId, Name{"Homework"}, MaxCriterionScore{12}, CriterionWeight{1});
-            rubric.addCriterion(kProjectId, Name{"Project"}, MaxCriterionScore{8}, CriterionWeight{12});
+            Rubric rubric = fixtures::weightedRubric(kAssessmentId.rubric_id, Name{"Course"}, MaxTotalScore{maximum});
+            fixtures::addWeightedCriterion(rubric, kHomeworkId, Name{"Homework"}, MaxCriterionScore{12}, CriterionWeight{1});
+            fixtures::addWeightedCriterion(rubric, kProjectId, Name{"Project"}, MaxCriterionScore{8}, CriterionWeight{12});
             StudentAssessment assessment{kAssessmentId};
             assessment.recordEvaluation(rubric, kHomeworkId, EvaluationScore{12});
             assessment.recordEvaluation(rubric, kProjectId, EvaluationScore{8});

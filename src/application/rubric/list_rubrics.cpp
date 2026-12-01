@@ -8,7 +8,8 @@ namespace pos::application::rubric {
 
         std::vector<RubricSummary> result;
         for (const auto& rubric : rubrics) {
-            result.emplace_back(rubric.getId().value, rubric.getName().getValue(), rubric.getMaxTotalScore().getValue());
+            result.emplace_back(rubric.getId().value, rubric.getName().getValue(), rubric.gradingScale().maximum().getValue(),
+                toSettings(rubric.fractionStrategy()), toSettings(rubric.gradingScale()));
         }
         return ListRubricsResult{std::move(result)};
     }

@@ -1,4 +1,6 @@
 add_library(pos_domain STATIC
+    total/fraction_strategy.cpp
+    total/grading_scale.cpp
     rubric/criterion_changes_service.cpp
     rubric/rubric.cpp
     rubric/rubric_lifecycle_service.cpp

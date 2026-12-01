@@ -2,6 +2,7 @@
 
 #include "../../format_score.hpp"
 #include "csv_format.hpp"
+#include "../calculation_codec.hpp"
 
 #include <cerrno>
 #include <charconv>
@@ -14,6 +15,7 @@
 #include <thread>
 #include <unistd.h>
 #include <utility>
+#include <set>
 
 namespace pos::infrastructure::repo::csv {
     namespace {
@@ -81,11 +83,19 @@ namespace pos::infrastructure::repo::csv {
 
         void readRubrics(const fs::path& directory, Snapshot& snapshot) {
             CsvReader rubrics(directory / "rubrics.csv", {"rubric_id", "name", "maximum", "last_criterion_id"});
-            std::map<RubricId, std::pair<RubricState, std::uint64_t>> states;
+            struct PendingRubric {
+                RubricId id;
+                Name name;
+                std::vector<Criterion> criteria;
+                FractionRecord fraction;
+                ScaleRecord scale;
+            };
+            std::map<RubricId, std::pair<PendingRubric, std::uint64_t>> states;
             CsvRow row;
             while (rubrics.read(row)) {
                 const RubricId id{parseNumber<std::uint64_t>(row[0])};
-                RubricState rubric{id, Name{row[1]}, MaxTotalScore{parseNumber<double>(row[2])}, {}};
+                PendingRubric rubric{id, Name{row[1]}, {}, {"weighted", {}},
+                    {"continuous", parseNumber<double>(row[2]), {}, {}}};
                 if (id.value > snapshot.last_rubric_id
                     || !states.try_emplace(id, std::move(rubric), parseNumber<std::uint64_t>(row[3])).second) {
                     throw std::runtime_error("Invalid rubric ID in CSV snapshot");
@@ -100,11 +110,31 @@ namespace pos::infrastructure::repo::csv {
                     throw std::runtime_error("Invalid criterion reference in CSV snapshot");
                 }
                 rubric->second.first.criteria.emplace_back(id, Name{row[2]},
-                    MaxCriterionScore{parseNumber<double>(row[3])}, CriterionWeight{parseNumber<double>(row[4])});
+                    MaxCriterionScore{parseNumber<double>(row[3])});
+                if (!row[4].empty() && !rubric->second.first.fraction.weights.emplace(
+                    id.value, parseNumber<double>(row[4])).second) {
+                    throw std::runtime_error("Duplicate criterion weight in CSV snapshot");
+                }
+            }
+            if (fs::exists(directory / "policies.csv")) {
+                CsvReader policies(directory / "policies.csv", {"rubric_id", "fraction", "scale", "minimum", "rounding"});
+                std::set<RubricId> seen;
+                while (policies.read(row)) {
+                    const RubricId id{parseNumber<std::uint64_t>(row[0])};
+                    if (!states.contains(id) || !seen.insert(id).second)
+                        throw std::runtime_error("Invalid rubric policy reference in CSV snapshot");
+                    auto& state = states.at(id).first;
+                    state.fraction.method = row[1];
+                    state.scale.method = row[2];
+                    state.scale.minimum = row[3].empty() ? std::nullopt : std::optional{parseNumber<double>(row[3])};
+                    state.scale.rounding = row[4].empty() ? std::nullopt : std::optional{row[4]};
+                }
+                if (seen.size() != states.size()) throw std::runtime_error("Missing rubric policy in CSV snapshot");
             }
             for (const auto& [id, state] : states) {
                 const auto& [rubric, last_criterion_id] = state;
-                snapshot.rubrics.emplace(id, StoredRubric{Rubric{rubric}, last_criterion_id});
+                snapshot.rubrics.emplace(id, StoredRubric{Rubric{RubricState{rubric.id, rubric.name, rubric.criteria,
+                    FractionStrategyCodec{}.decode(rubric.fraction), GradingScaleCodec{}.decode(rubric.scale)}}, last_criterion_id});
             }
         }
 
@@ -151,6 +181,8 @@ namespace pos::infrastructure::repo::csv {
             }
             students.close();
 
+            CsvWriter policies(directory / "policies.csv");
+            policies.write({"rubric_id", "fraction", "scale", "minimum", "rounding"});
             CsvWriter rubrics(directory / "rubrics.csv");
             CsvWriter criteria(directory / "criteria.csv");
             rubrics.write({"rubric_id", "name", "maximum", "last_criterion_id"});
@@ -158,12 +190,18 @@ namespace pos::infrastructure::repo::csv {
             for (const auto& [id, stored] : snapshot.rubrics) {
                 const auto rubric_id = std::to_string(id.value);
                 rubrics.write({rubric_id, stored.rubric.getName().getValue(),
-                    formatScore(stored.rubric.getMaxTotalScore().getValue()), std::to_string(stored.last_criterion_id)});
+                    formatScore(stored.rubric.gradingScale().maximum().getValue()), std::to_string(stored.last_criterion_id)});
+                const auto fraction = FractionStrategyCodec{}.encode(stored.rubric.fractionStrategy());
+                const auto scale = GradingScaleCodec{}.encode(stored.rubric.gradingScale());
+                policies.write({rubric_id, fraction.method, scale.method,
+                    scale.minimum ? formatScore(*scale.minimum) : "", scale.rounding.value_or("")});
                 for (const auto& criterion : stored.rubric.getCriteria()) {
+                    const auto weight = fraction.weights.find(criterion.getId().value);
                     criteria.write({rubric_id, std::to_string(criterion.getId().value), criterion.getName().getValue(),
-                        formatScore(criterion.getMaxScore().getValue()), formatScore(criterion.getWeight().getValue())});
+                        formatScore(criterion.getMaxScore().getValue()), weight != fraction.weights.end() ? formatScore(weight->second) : ""});
                 }
             }
+            policies.close();
             rubrics.close();
             criteria.close();
 

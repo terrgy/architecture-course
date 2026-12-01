@@ -28,6 +28,10 @@ namespace pos::infrastructure::repo::sqlite {
         sqlite3_finalize(m_statement);
     }
 
+    void Statement::bindNull(int column) {
+        check(m_database, sqlite3_bind_null(m_statement, column), "Bind null");
+    }
+
     void Statement::bindText(int column, std::string_view value) {
         check(m_database, sqlite3_bind_text64(m_statement, column, value.data(), value.size(),
             SQLITE_TRANSIENT, SQLITE_UTF8), "Bind text");
