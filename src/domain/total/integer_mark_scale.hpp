@@ -1,14 +1,14 @@
 #pragma once
-#include "grading_scale.hpp"
+#include "total_scale.hpp"
 #include "rounding_mode.hpp"
 
 namespace pos::domain {
-    class IntegerMarkScale final : public GradingScale {
+    class IntegerMarkScale final : public TotalScale {
     public:
         IntegerMarkScale(MaxTotalScore maximum, TotalScore minimum, RoundingMode rounding);
         Total apply(Fraction fraction) const override;
         MaxTotalScore maximum() const override { return m_maximum; }
-        std::unique_ptr<GradingScale> clone() const override;
+        std::unique_ptr<TotalScale> clone() const override;
         TotalScore minimum() const { return m_minimum; }
         RoundingMode rounding() const { return m_rounding; }
     private:

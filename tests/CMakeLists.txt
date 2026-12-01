@@ -18,7 +18,7 @@ add_executable(pos_domain_tests
     domain/student_assessment/student_assessment_test.cpp
     domain/student_assessment/student_assessment_lifecycle_service_test.cpp
     domain/total/total_calculator_test.cpp
-    domain/total/grading_scale_test.cpp
+    domain/total/total_scale_test.cpp
     domain/total/strategy_value_test.cpp
     domain/rubric/calculation_policy_test.cpp
 )

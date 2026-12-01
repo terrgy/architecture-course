@@ -28,6 +28,8 @@ expect() {
 }
 
 expect 0 'Manage students' --help
+expect 0 'Manage evaluations for enrolled students' --help
+expect 0 'Record an evaluation for a criterion' evaluation record --help
 expect 0 'Student name' student add --help
 expect 2 '--name' student add
 expect 2 'unexpected' student add --name 'Parsed but not executed' --unexpected
@@ -53,13 +55,13 @@ expect 0 'Added criterion 1' criterion add --rubric 1 --name Homework --max 10 -
 expect 0 'Added criterion 2' criterion add --rubric 1 --name Exam --max 20 --weight 3
 expect 0 'weight 3' criterion list --rubric 1
 expect 0 '0 / 30' total list --rubric 1
-expect 0 'Grade recorded' grade record --student 1 --rubric 1 --criterion 1 --score 0
-expect 0 '0 / 10' grade list --student 1 --rubric 1
-expect 0 'Ungraded' grade list --student 1 --rubric 1
-expect 0 'Grade corrected' grade correct --student 1 --rubric 1 --criterion 1 --score 8
-expect 1 'score' grade correct --student 1 --rubric 1 --criterion 1 --score 11
-expect 2 'representable' grade correct --student 1 --rubric 1 --criterion 1 --score -1e-500
-expect 0 '8 / 10' grade list --student 1 --rubric 1
+expect 0 'Evaluation recorded' evaluation record --student 1 --rubric 1 --criterion 1 --score 0
+expect 0 '0 / 10' evaluation list --student 1 --rubric 1
+expect 0 'No evaluation (max 20)' evaluation list --student 1 --rubric 1
+expect 0 'Evaluation corrected' evaluation correct --student 1 --rubric 1 --criterion 1 --score 8
+expect 1 'score' evaluation correct --student 1 --rubric 1 --criterion 1 --score 11
+expect 2 'representable' evaluation correct --student 1 --rubric 1 --criterion 1 --score -1e-500
+expect 0 '8 / 10' evaluation list --student 1 --rubric 1
 expect 0 '6 / 30' total show --student 1 --rubric 1
 
 expect 0 'Exported 2' total export --rubric 1 --output 'course totals.csv'
@@ -70,7 +72,7 @@ cmp 'course totals.csv' <(printf '%s' "$expected_csv")
 expect 1 'Rubric not found' total export --rubric 99 --output missing.csv
 [[ ! -e missing.csv ]]
 
-expect 0 'Grade canceled' grade cancel --student 1 --rubric 1 --criterion 1
+expect 0 'Evaluation canceled' evaluation cancel --student 1 --rubric 1 --criterion 1
 expect 0 '0 / 30' total show --student 1 --rubric 1
 expect 0 'Renamed student 1' student rename --student 1 --name Ada
 expect 0 'Renamed rubric 1' rubric rename --rubric 1 --name Programming
@@ -99,8 +101,8 @@ expect 1 'no criterion weights' criterion add --rubric 2 --name Invalid --max 10
 expect 0 'Added criterion 1' criterion add --rubric 2 --name Homework --max 10
 expect 0 'Added criterion 2' criterion add --rubric 2 --name Exam --max 100
 expect 0 '2 / 10' total show --student 2 --rubric 2
-expect 0 'Grade recorded' grade record --student 2 --rubric 2 --criterion 1 --score 5
-expect 0 'Grade recorded' grade record --student 2 --rubric 2 --criterion 2 --score 80
+expect 0 'Evaluation recorded' evaluation record --student 2 --rubric 2 --criterion 1 --score 5
+expect 0 'Evaluation recorded' evaluation record --student 2 --rubric 2 --criterion 2 --score 80
 expect 0 '7 / 10' total show --student 2 --rubric 2
 expect 0 'Updated calculation' rubric configure --rubric 2 --scale rounded --max 10 --rounding floor
 expect 0 '6 / 10' total show --student 2 --rubric 2
@@ -115,7 +117,7 @@ expect 0 'Exported 1' total export --rubric 2 --output marks.csv
 expect 0 'Updated calculation' rubric configure --rubric 2 --fraction equal --scale continuous --max 100
 expect 0 '65 / 100' total show --student 2 --rubric 2
 expect 0 'n/a (equal average)' criterion list --rubric 2
-expect 1 'Invalid grading scale configuration' rubric configure --rubric 2 --scale continuous --max 100 --rounding floor
+expect 1 'Invalid total scale configuration' rubric configure --rubric 2 --scale continuous --max 100 --rounding floor
 expect 1 'Integer scales require integer bounds' rubric configure --rubric 2 --scale rounded --max 9.5
 expect 1 'Duplicate criterion weight' rubric configure --rubric 2 --fraction weighted --weight 1:1 --weight 1:2
 expect 1 'requires --max' rubric configure --rubric 2 --scale integer --min 2

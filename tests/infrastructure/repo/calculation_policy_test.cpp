@@ -53,7 +53,7 @@ namespace pos::infrastructure::repo::test {
             }
         }
 
-        TEST_P(CalculationPersistenceTest, FailedChangesPreservePolicyGradesAndCriterionAllocation) {
+        TEST_P(CalculationPersistenceTest, FailedChangesPreservePolicyEvaluationsAndCriterionAllocation) {
             auto factory = makeFactory();
             auto& storage = *factory;
             const auto rubric = rubric::AddRubric{storage}.execute({"Course", 10, "equal", "integer", 2, "floor"}).rubric_id;
@@ -80,7 +80,7 @@ namespace pos::infrastructure::repo::test {
                 auto scope = factory->begin();
                 auto rubric = *scope->rubrics().findById(domain::RubricId{id});
                 rubric.changeFractionStrategy(test_support::equal());
-                rubric.changeGradingScale(test_support::integer(domain::MaxTotalScore{10}, domain::TotalScore{2}, domain::RoundingMode::Nearest));
+                rubric.changeTotalScale(test_support::integer(domain::MaxTotalScore{10}, domain::TotalScore{2}, domain::RoundingMode::Nearest));
                 scope->rubrics().update(rubric);
                 // Destruction without commit must discard both policy changes.
             }

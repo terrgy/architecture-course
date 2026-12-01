@@ -18,7 +18,7 @@ namespace pos::infrastructure::cli {
         m_rubrics.registerWith(root, out);
         m_criteria.registerWith(root, out);
         m_enrollments.registerWith(root, out);
-        m_grades.registerWith(root, out);
+        m_evaluations.registerWith(root, out);
         m_totals.registerWith(root, out);
 
         try {

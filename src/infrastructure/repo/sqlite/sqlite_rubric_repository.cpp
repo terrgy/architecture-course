@@ -81,13 +81,13 @@ namespace pos::infrastructure::repo::sqlite {
         }
         if (scale != "continuous" && !rounding) throw std::runtime_error("Missing persisted rounding mode");
         return Rubric{RubricState{id, Name{name}, readCriteria(id), FractionStrategyCodec{}.decode(settings),
-            GradingScaleCodec{}.decode(ScaleRecord{scale, maximum, minimum, rounding})}};
+            TotalScaleCodec{}.decode(ScaleRecord{scale, maximum, minimum, rounding})}};
     }
 
     namespace {
         void bindPolicy(Statement& statement, const RubricState& state, int first) {
             const auto fraction = FractionStrategyCodec{}.encode(state.fractionStrategy.get());
-            const auto scale = GradingScaleCodec{}.encode(state.gradingScale.get());
+            const auto scale = TotalScaleCodec{}.encode(state.totalScale.get());
             statement.bindText(first, fraction.method);
             statement.bindText(first + 1, scale.method);
             if (scale.minimum) statement.bindReal(first + 2, *scale.minimum);
@@ -137,7 +137,7 @@ namespace pos::infrastructure::repo::sqlite {
                 "INSERT INTO rubrics (id, name, maximum, last_criterion_id, fraction_method, scale_method, minimum, rounding) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)");
             insert.bindText(1, encodeId(state.id.value));
             insert.bindText(2, state.name.getValue());
-            insert.bindReal(3, state.gradingScale.get().maximum().getValue());
+            insert.bindReal(3, state.totalScale.get().maximum().getValue());
             insert.bindText(4, encodeId(0));
             bindPolicy(insert, state, 5);
             insert.execute();
@@ -159,7 +159,7 @@ namespace pos::infrastructure::repo::sqlite {
             auto update = m_connection.prepare("UPDATE rubrics SET name = ?2, maximum = ?3, fraction_method = ?4, scale_method = ?5, minimum = ?6, rounding = ?7 WHERE id = ?1");
             update.bindText(1, rubric_id);
             update.bindText(2, state.name.getValue());
-            update.bindReal(3, state.gradingScale.get().maximum().getValue());
+            update.bindReal(3, state.totalScale.get().maximum().getValue());
             bindPolicy(update, state, 4);
             update.execute();
             if (m_connection.changes() != 1) {

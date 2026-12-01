@@ -42,13 +42,13 @@ namespace pos::domain::test {
             expectTotal(rubric, assessment, 22, 40);
         }
 
-        TEST_F(TotalCalculatorTest, IncludesWeightOfUngradedCriteria) {
+        TEST_F(TotalCalculatorTest, IncludesWeightOfCriteriaWithoutEvaluations) {
             assessment.recordEvaluation(rubric, kHomeworkId, EvaluationScore{3});
 
             expectTotal(rubric, assessment, 4, 40);
         }
 
-        TEST_F(TotalCalculatorTest, ReturnsZeroForAnUngradedEnrollmentInANonemptyRubric) {
+        TEST_F(TotalCalculatorTest, ReturnsZeroForAnEnrollmentWithoutEvaluationsInANonemptyRubric) {
             expectTotal(rubric, assessment, 0, 40);
         }
 
@@ -70,7 +70,7 @@ namespace pos::domain::test {
             EXPECT_THROW((void)TotalCalculator::calculateTotalScore(unrelated, assessment), std::invalid_argument);
         }
 
-        TEST_F(TotalCalculatorTest, RecalculatesAfterGradeCorrectionAndCancellation) {
+        TEST_F(TotalCalculatorTest, RecalculatesAfterEvaluationCorrectionAndCancellation) {
             assessment.recordEvaluation(rubric, kHomeworkId, EvaluationScore{3});
             expectTotal(rubric, assessment, 4, 40);
 
@@ -85,7 +85,7 @@ namespace pos::domain::test {
             assessment.recordEvaluation(rubric, kHomeworkId, EvaluationScore{3});
             assessment.recordEvaluation(rubric, kProjectId, EvaluationScore{6});
 
-            rubric.changeGradingScale(fixtures::continuous(MaxTotalScore{80}));
+            rubric.changeTotalScale(fixtures::continuous(MaxTotalScore{80}));
 
             expectTotal(rubric, assessment, 44, 80);
         }
@@ -101,7 +101,7 @@ namespace pos::domain::test {
                     Criterion{kProjectId, Name{"Project"}, MaxCriterionScore{8}},
                 },
                 .fractionStrategy = fixtures::weighted({{kHomeworkId, CriterionWeight{1}}, {kProjectId, CriterionWeight{3}}}),
-                .gradingScale = fixtures::continuous(MaxTotalScore{40}),
+                .totalScale = fixtures::continuous(MaxTotalScore{40}),
             }};
 
             // Homework now earns 1/2 at weight 1. Project still earns 3/4 at weight 3.

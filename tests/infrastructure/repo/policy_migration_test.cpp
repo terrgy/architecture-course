@@ -61,9 +61,9 @@ namespace pos::infrastructure::repo::test {
             auto version = connection.prepare("PRAGMA user_version");
             ASSERT_TRUE(version.next());
             EXPECT_EQ(version.integer(0), 1);
-            auto grade = connection.prepare("SELECT score FROM evaluations");
-            ASSERT_TRUE(grade.next());
-            EXPECT_EQ(grade.real(0), 8);
+            auto evaluation = connection.prepare("SELECT score FROM evaluations");
+            ASSERT_TRUE(evaluation.next());
+            EXPECT_EQ(evaluation.real(0), 8);
         }
 
         void write(const std::filesystem::path& directory, const char* file, const char* contents) {
@@ -72,7 +72,7 @@ namespace pos::infrastructure::repo::test {
             output << contents;
         }
 
-        TEST(PolicyMigrationTest, LegacyCsvReadsAndPublishesPoliciesWithoutLosingGradesOrCounters) {
+        TEST(PolicyMigrationTest, LegacyCsvReadsAndPublishesPoliciesWithoutLosingEvaluationsOrCounters) {
             TemporaryDirectory directory;
             const auto snapshot = directory.path() / "snapshot-ABC123";
             std::filesystem::create_directory(snapshot);

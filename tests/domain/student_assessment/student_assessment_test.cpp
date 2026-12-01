@@ -106,7 +106,7 @@ namespace pos::domain::test {
             EXPECT_DOUBLE_EQ(homework->getValue(), 0);
         }
 
-        TEST_F(StudentAssessmentTest, RejectsCorrectionAndCancellationWhenThereIsNoGrade) {
+        TEST_F(StudentAssessmentTest, RejectsCorrectionAndCancellationWhenThereIsNoEvaluation) {
             EXPECT_THROW(
                 assessment.correctEvaluation(rubric, kHomeworkId, EvaluationScore{7}), std::invalid_argument);
             EXPECT_THROW(assessment.cancelEvaluation(rubric, kHomeworkId), std::invalid_argument);
@@ -182,7 +182,7 @@ namespace pos::domain::test {
             EXPECT_THROW((StudentAssessment{rubric, snapshot}), std::invalid_argument);
         }
 
-        TEST_F(StudentAssessmentTest, ReconstructionRejectsGradesAboveCurrentMaximum) {
+        TEST_F(StudentAssessmentTest, ReconstructionRejectsEvaluationsAboveCurrentMaximum) {
             const AssessmentState snapshot{kAssessmentId, {{kHomeworkId, EvaluationScore{11}}}};
 
             EXPECT_THROW((StudentAssessment{rubric, snapshot}), std::invalid_argument);

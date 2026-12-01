@@ -35,7 +35,7 @@ namespace pos::infrastructure::cli {
             out << "Renamed student " << m_rename_request.student_id << '\n';
         });
 
-        auto& remove = *group.add_subcommand("remove", "Remove a student without recorded grades");
+        auto& remove = *group.add_subcommand("remove", "Remove a student without recorded evaluations");
         addIdOption(remove, "--student", m_remove_request.student_id, "Student ID");
         remove.callback([this, &out] {
             m_remove.execute(m_remove_request);

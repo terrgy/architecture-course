@@ -10,12 +10,12 @@
 namespace CLI { class App; }
 
 namespace pos::infrastructure::cli {
-    class GradeCommands {
+    class EvaluationCommands {
     public:
-        GradeCommands(application::student_assessment::RecordEvaluation record,
-                      application::student_assessment::ListStudentEvaluationsInRubric list,
-                      application::student_assessment::CorrectEvaluation correct,
-                      application::student_assessment::CancelEvaluation cancel)
+        EvaluationCommands(application::student_assessment::RecordEvaluation record,
+                           application::student_assessment::ListStudentEvaluationsInRubric list,
+                           application::student_assessment::CorrectEvaluation correct,
+                           application::student_assessment::CancelEvaluation cancel)
             : m_record(record), m_list(list), m_correct(correct), m_cancel(cancel) {}
 
         void registerWith(CLI::App& root, std::ostream& out);

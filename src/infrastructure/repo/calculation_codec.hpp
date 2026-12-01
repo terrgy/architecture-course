@@ -4,7 +4,7 @@
 #include <optional>
 #include <string>
 #include "total/fraction_strategy.hpp"
-#include "total/grading_scale.hpp"
+#include "total/total_scale.hpp"
 #include "total/strategy_value.hpp"
 
 namespace pos::infrastructure::repo {
@@ -25,9 +25,9 @@ namespace pos::infrastructure::repo {
         FractionRecord encode(const domain::FractionStrategy& strategy) const;
         domain::StrategyValue<domain::FractionStrategy> decode(const FractionRecord& record) const;
     };
-    class GradingScaleCodec {
+    class TotalScaleCodec {
     public:
-        ScaleRecord encode(const domain::GradingScale& scale) const;
-        domain::StrategyValue<domain::GradingScale> decode(const ScaleRecord& record) const;
+        ScaleRecord encode(const domain::TotalScale& scale) const;
+        domain::StrategyValue<domain::TotalScale> decode(const ScaleRecord& record) const;
     };
 }

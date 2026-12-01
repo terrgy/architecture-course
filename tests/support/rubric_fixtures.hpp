@@ -15,11 +15,11 @@ namespace pos::test_support {
     inline StrategyValue<FractionStrategy> equal() {
         return StrategyValue<FractionStrategy>{std::make_unique<EqualAverageStrategy>()};
     }
-    inline StrategyValue<GradingScale> continuous(MaxTotalScore maximum) {
-        return StrategyValue<GradingScale>{std::make_unique<ContinuousPointsScale>(maximum)};
+    inline StrategyValue<TotalScale> continuous(MaxTotalScore maximum) {
+        return StrategyValue<TotalScale>{std::make_unique<ContinuousPointsScale>(maximum)};
     }
-    inline StrategyValue<GradingScale> integer(MaxTotalScore maximum, TotalScore minimum, RoundingMode rounding) {
-        return StrategyValue<GradingScale>{std::make_unique<IntegerMarkScale>(maximum, minimum, rounding)};
+    inline StrategyValue<TotalScale> integer(MaxTotalScore maximum, TotalScore minimum, RoundingMode rounding) {
+        return StrategyValue<TotalScale>{std::make_unique<IntegerMarkScale>(maximum, minimum, rounding)};
     }
     inline Rubric weightedRubric(RubricId id, const Name& name, MaxTotalScore maximum) {
         return Rubric{id, name, weighted(), continuous(maximum)};

@@ -12,9 +12,9 @@ namespace pos::application::rubric {
         if (!rubric) {
             throw std::domain_error("Rubric not found");
         }
-        auto settings = toSettings(rubric->gradingScale());
+        auto settings = toSettings(rubric->totalScale());
         settings.maximum = new_max_score.getValue();
-        rubric->changeGradingScale(makeGradingScale(settings));
+        rubric->changeTotalScale(makeTotalScale(settings));
         transaction->rubrics().update(*rubric);
 
         transaction->commit();

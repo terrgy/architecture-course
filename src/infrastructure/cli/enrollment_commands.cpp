@@ -16,7 +16,7 @@ namespace pos::infrastructure::cli {
             out << "Enrolled student " << m_add_request.student_id << " in rubric " << m_add_request.rubric_id << '\n';
         });
 
-        auto& remove = *group.add_subcommand("remove", "Remove an enrollment without recorded grades");
+        auto& remove = *group.add_subcommand("remove", "Remove an enrollment without recorded evaluations");
         addIdOption(remove, "--student", m_remove_request.student_id, "Student ID");
         addIdOption(remove, "--rubric", m_remove_request.rubric_id, "Rubric ID");
         remove.callback([this, &out] {

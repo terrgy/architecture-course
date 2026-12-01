@@ -54,7 +54,7 @@ namespace pos::infrastructure::cli {
             out << "Updated maximum for rubric " << m_set_max_request.rubric_id << '\n';
         });
 
-        auto& configure = *group.add_subcommand("configure", "Change the fraction method and/or grading scale");
+        auto& configure = *group.add_subcommand("configure", "Change the fraction method and/or total scale");
         addIdOption(configure, "--rubric", m_configure_id, "Rubric ID");
         configure.add_option("--fraction", m_fraction_method, "weighted or equal; replaces the complete weight set");
         configure.add_option("--weight", m_weights, "Criterion weight as ID:VALUE; repeat for every criterion");
@@ -87,7 +87,7 @@ namespace pos::infrastructure::cli {
             out << "Updated calculation for rubric " << m_configure_id << '\n';
         });
 
-        auto& remove = *group.add_subcommand("remove", "Remove a rubric without recorded grades");
+        auto& remove = *group.add_subcommand("remove", "Remove a rubric without recorded evaluations");
         addIdOption(remove, "--rubric", m_remove_request.rubric_id, "Rubric ID");
         remove.callback([this, &out] {
             m_remove.execute(m_remove_request);

@@ -13,7 +13,7 @@ namespace pos::domain {
             }
             const auto criteria = rubric.getCriteria();
             if (criteria.empty()) return std::nullopt;
-            return rubric.gradingScale().apply(rubric.fractionStrategy().calculate(rubric, assessment));
+            return rubric.totalScale().apply(rubric.fractionStrategy().calculate(rubric, assessment));
         }
     };
 }

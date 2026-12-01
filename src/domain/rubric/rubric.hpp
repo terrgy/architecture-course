@@ -4,7 +4,7 @@
 #include "../ids.hpp"
 #include "criterion.hpp"
 #include "../total/fraction_strategy.hpp"
-#include "../total/grading_scale.hpp"
+#include "../total/total_scale.hpp"
 #include "../total/strategy_value.hpp"
 
 namespace pos::domain {
@@ -13,13 +13,13 @@ namespace pos::domain {
         Name name;
         std::vector<Criterion> criteria;
         StrategyValue<FractionStrategy> fractionStrategy;
-        StrategyValue<GradingScale> gradingScale;
+        StrategyValue<TotalScale> totalScale;
     };
 
     class Rubric {
     public:
         Rubric(RubricId id, const Name& name, StrategyValue<FractionStrategy> fractionStrategy,
-               StrategyValue<GradingScale> gradingScale);
+               StrategyValue<TotalScale> totalScale);
         explicit Rubric(const RubricState& state);
         Rubric(const Rubric&) = default;
         Rubric& operator=(const Rubric& other);
@@ -30,13 +30,13 @@ namespace pos::domain {
         [[nodiscard]] const Criterion* findCriterion(CriterionId id) const;
         [[nodiscard]] std::vector<Criterion> getCriteria() const;
         [[nodiscard]] const FractionStrategy& fractionStrategy() const { return m_fraction.get(); }
-        [[nodiscard]] const GradingScale& gradingScale() const { return m_scale.get(); }
+        [[nodiscard]] const TotalScale& totalScale() const { return m_scale.get(); }
 
         void addCriterion(Criterion criterion, StrategyValue<FractionStrategy> resultingStrategy);
         void renameCriterion(CriterionId id, const Name& name);
         void rename(const Name& name) { m_name = name; }
         void changeFractionStrategy(StrategyValue<FractionStrategy> replacement);
-        void changeGradingScale(StrategyValue<GradingScale> replacement);
+        void changeTotalScale(StrategyValue<TotalScale> replacement);
 
     private:
         Criterion* findMutableCriterion(CriterionId id);
@@ -49,6 +49,6 @@ namespace pos::domain {
         Name m_name;
         std::map<CriterionId, Criterion> m_criteria;
         StrategyValue<FractionStrategy> m_fraction;
-        StrategyValue<GradingScale> m_scale;
+        StrategyValue<TotalScale> m_scale;
     };
 }

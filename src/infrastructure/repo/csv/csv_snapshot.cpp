@@ -134,7 +134,7 @@ namespace pos::infrastructure::repo::csv {
             for (const auto& [id, state] : states) {
                 const auto& [rubric, last_criterion_id] = state;
                 snapshot.rubrics.emplace(id, StoredRubric{Rubric{RubricState{rubric.id, rubric.name, rubric.criteria,
-                    FractionStrategyCodec{}.decode(rubric.fraction), GradingScaleCodec{}.decode(rubric.scale)}}, last_criterion_id});
+                    FractionStrategyCodec{}.decode(rubric.fraction), TotalScaleCodec{}.decode(rubric.scale)}}, last_criterion_id});
             }
         }
 
@@ -190,9 +190,9 @@ namespace pos::infrastructure::repo::csv {
             for (const auto& [id, stored] : snapshot.rubrics) {
                 const auto rubric_id = std::to_string(id.value);
                 rubrics.write({rubric_id, stored.rubric.getName().getValue(),
-                    formatScore(stored.rubric.gradingScale().maximum().getValue()), std::to_string(stored.last_criterion_id)});
+                    formatScore(stored.rubric.totalScale().maximum().getValue()), std::to_string(stored.last_criterion_id)});
                 const auto fraction = FractionStrategyCodec{}.encode(stored.rubric.fractionStrategy());
-                const auto scale = GradingScaleCodec{}.encode(stored.rubric.gradingScale());
+                const auto scale = TotalScaleCodec{}.encode(stored.rubric.totalScale());
                 policies.write({rubric_id, fraction.method, scale.method,
                     scale.minimum ? formatScore(*scale.minimum) : "", scale.rounding.value_or("")});
                 for (const auto& criterion : stored.rubric.getCriteria()) {

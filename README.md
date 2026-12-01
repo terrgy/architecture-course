@@ -16,7 +16,7 @@ A first configuration may download dependencies through CMake. The `pos` executa
 ```bash
 ./build/pos --db course.sqlite3 student list
 ./build/pos --csv-dir ./course-data student list
-./build/pos grade record --help
+./build/pos evaluation record --help
 ```
 
 Exit status `0` indicates success or help, `2` indicates invalid command-line arguments, and `1` indicates a failed operation. Errors go to stderr.
@@ -39,15 +39,15 @@ cd "$(mktemp -d)"
 
 "$POS" enrollment add --student 1 --rubric 1
 "$POS" enrollment add --student 2 --rubric 1
-"$POS" grade record --student 1 --rubric 1 --criterion 1 --score 8
-"$POS" grade list --student 1 --rubric 1
+"$POS" evaluation record --student 1 --rubric 1 --criterion 1 --score 8
+"$POS" evaluation list --student 1 --rubric 1
 "$POS" total show --student 1 --rubric 1
 "$POS" total list --rubric 1
 "$POS" total export --rubric 1 --output totals.csv
 cat totals.csv
 ```
 
-Ada earns `6 / 30` because Homework carries one of the four weight units and Exam is ungraded. Grace appears with `0 / 30` because she is enrolled. An empty rubric yields an unavailable total and blank score fields in CSV. Export creates a new file and reports an error if the destination already exists.
+Ada earns `6 / 30` because Homework carries one of the four weight units and Exam has no recorded evaluation. Grace appears with `0 / 30` because she is enrolled. An empty rubric yields an unavailable total and blank score fields in CSV. Export creates a new file and reports an error if the destination already exists.
 
 ## CLI design
 
@@ -59,7 +59,7 @@ CLI11 provides the command tree, option parsing, and help. Each leaf binds its a
 
 ## Calculation policies and Strategy
 
-Each rubric owns two independent, inheritance-based strategies. `TotalCalculator` checks the assessment's rubric, handles an empty rubric, and calls the selected `FractionStrategy` followed by the selected `GradingScale`. Each fraction strategy reads criteria and evaluations through the rubric and assessment. It contains no switch over concrete algorithms. Policies are domain objects, not CLI options applied temporarily to a report: changing a rubric's policy changes subsequent totals and exports for everyone enrolled in that rubric.
+Each rubric owns two independent, inheritance-based strategies. `TotalCalculator` checks the assessment's rubric, handles an empty rubric, and calls the selected `FractionStrategy` followed by the selected `TotalScale`. Each fraction strategy reads criteria and evaluations through the rubric and assessment. It contains no switch over concrete algorithms. Policies are domain objects, not CLI options applied temporarily to a report: changing a rubric's policy changes subsequent totals and exports for everyone enrolled in that rubric.
 
 | Strategy | Rule | Owned settings |
 | --- | --- | --- |
@@ -69,15 +69,15 @@ Each rubric owns two independent, inheritance-based strategies. `TotalCalculator
 | `RoundedPointsScale` | Round `maximum * fraction` to an integer | Positive integer maximum; floor, ceil, or nearest rounding |
 | `IntegerMarkScale` | `max(minimum, round(maximum * fraction))` | Integer minimum and maximum; rounding mode |
 
-Nearest rounding uses half-up ties for nonnegative scores: `6.5` becomes `7`. Integer scales require integer bounds, and the minimum must be nonnegative and no greater than the maximum. Thus `--scale integer --max 10 --min 2 --rounding nearest` implements `max(2, round(10*f))`: half the work gives 5, and an ungraded student receives 2. That minimum mark does not create any recorded evaluations.
+Nearest rounding uses half-up ties for nonnegative scores: `6.5` becomes `7`. Integer scales require integer bounds, and the minimum must be nonnegative and no greater than the maximum. Thus `--scale integer --max 10 --min 2 --rounding nearest` implements `max(2, round(10*f))`: half the work gives 5, and a student without evaluations receives 2. That minimum mark does not create any recorded evaluations.
 
 A missing evaluation contributes zero to the fraction, including its weight in the denominator. A recorded zero remains a separate domain fact and still blocks deletion where required. An empty rubric always produces an unavailable total, even on a scale with a minimum mark. Weighted calculation divides weights by the largest weight, accumulates in `long double`, and forms the fraction before multiplying by the total maximum.
 
 ### Ownership and invariants
 
-The three aggregate boundaries remain `Student`, `Rubric`, and `StudentAssessment`. `Criterion` retains its ID, name, and maximum: the maximum constrains evaluations regardless of the total algorithm. Weights now belong to `WeightedAverageStrategy` within `Rubric`; equal-average rubrics have no weights. The total maximum belongs to the grading scale. Queries read `rubric.gradingScale().maximum()`. A fixed scale can report a maximum without accepting one as a configuration parameter.
+The three aggregate boundaries remain `Student`, `Rubric`, and `StudentAssessment`. `Criterion` retains its ID, name, and maximum: the maximum constrains evaluations regardless of the total algorithm. Weights now belong to `WeightedAverageStrategy` within `Rubric`; equal-average rubrics have no weights. The total maximum belongs to the total scale. Queries read `rubric.totalScale().maximum()`. A fixed scale can report a maximum without accepting one as a configuration parameter.
 
-`Rubric` validates that a weighted policy covers exactly its criterion IDs. Adding or removing a criterion requires a complete resulting `FractionStrategy`; `Rubric` validates that strategy against the proposed criteria before installing either change. A failed operation preserves both. Criterion maxima are changed separately through `CriterionChangesService::changeMaximum`; weight configuration is handled by constructing a new `WeightedAverageStrategy`. The application can save both changes in one transaction. Neither `Criterion`, `Rubric`, nor `CriterionChangesService` accepts weights. `CriterionChangesService` still prevents lowering a criterion maximum below a recorded grade and prevents deleting a graded criterion. Switching to equal average discards the old weights; switching back requires a complete new set. Changing calculation policies does not alter recorded grades or enrollments, and totals are recomputed from the current policy rather than retained as historical marks.
+`Rubric` validates that a weighted policy covers exactly its criterion IDs. Adding or removing a criterion requires a complete resulting `FractionStrategy`; `Rubric` validates that strategy against the proposed criteria before installing either change. A failed operation preserves both. Criterion maxima are changed separately through `CriterionChangesService::changeMaximum`; weight configuration is handled by constructing a new `WeightedAverageStrategy`. The application can save both changes in one transaction. Neither `Criterion`, `Rubric`, nor `CriterionChangesService` accepts weights. `CriterionChangesService` rejects a criterion maximum below any recorded score and blocks deletion of criteria that have evaluations. Switching to equal average discards the old weights; switching back requires a complete new set. Changing calculation policies does not alter recorded evaluations or enrollments, and totals are recomputed from the current policy rather than retained as historical marks.
 
 The public contracts are deliberately small:
 
@@ -87,19 +87,19 @@ Fraction calculate(const Rubric&, const StudentAssessment&) const;
 void validateFor(std::span<const Criterion>) const;
 std::unique_ptr<FractionStrategy> clone() const;
 
-// GradingScale
+// TotalScale
 Total apply(Fraction) const;
 MaxTotalScore maximum() const;
-std::unique_ptr<GradingScale> clone() const;
+std::unique_ptr<TotalScale> clone() const;
 ```
 
 These are virtual operations. Configuration belongs only to concrete classes: `WeightedAverageStrategy::weights()`, `RoundedPointsScale::rounding()`, and `IntegerMarkScale::minimum()` / `rounding()`. Configured strategies expose no mutation operations. Input handling constructs complete replacements through concrete constructors.
 
 `StrategyValue<T>` owns a non-null `unique_ptr<T>`, offers read-only access, and clones on copy. `RubricState` contains strategy values, so `getState()` is detached while preserving concrete types. Domain reconstruction clones these objects and validates compatibility; it does not decode type identifiers or depend on a list of supported algorithms. A custom strategy can therefore participate in domain calculation and snapshots without changing the aggregate.
 
-`FractionStrategyCodec` and `GradingScaleCodec` live in infrastructure. They translate concrete strategy objects to storage records and back, using explicit type checks for encoding and persisted identifiers for decoding. Unsupported types fail explicitly. Adding a persistent strategy requires its codec and application configuration support, but no new operation on the strategy base interface or `Rubric`. The application retains convenient CLI commands by constructing replacements; no generic `withCriterion`, `withMaximum`, weight getter, or persistence method exists on the strategy bases.
+`FractionStrategyCodec` and `TotalScaleCodec` live in infrastructure. They translate concrete strategy objects to storage records and back, using explicit type checks for encoding and persisted identifiers for decoding. Unsupported types fail explicitly. Adding a persistent strategy requires its codec and application configuration support, but no new operation on the strategy base interface or `Rubric`. The application retains convenient CLI commands by constructing replacements; no generic `withCriterion`, `withMaximum`, weight getter, or persistence method exists on the strategy bases.
 
-This is the GoF **Strategy** pattern: it solves the need to select independent aggregation and grading rules per rubric. The virtual interfaces give the domain service interchangeable algorithms. `Fraction` enforces a finite value in `[0, 1]`, and every scale returns a `Total` within its declared maximum. These contracts support substitutability; separating aggregation from grading avoids a class for every formula/rounding combination. The existing Factory Method and export Facade address creation and export coordination respectively.
+The GoF **Strategy** pattern lets each rubric choose a fraction calculation and a total scale independently. The virtual interfaces give the domain service interchangeable algorithms. `Fraction` enforces a finite value in `[0, 1]`, and every scale returns a `Total` within its declared maximum. These contracts support substitutability. Keeping the two steps independent avoids a class for every formula and rounding combination. The existing Factory Method and export Facade address creation and export coordination respectively.
 
 ### CLI examples
 
@@ -110,7 +110,7 @@ The original commands retain their weighted-average / continuous-points defaults
 ./build/pos rubric add --name Mathematics --fraction equal \
     --scale integer --max 10 --min 2 --rounding nearest
 
-# Replace only the fraction method of existing rubric 1; keep its grading scale.
+# Replace only the fraction method of existing rubric 1; keep its total scale.
 ./build/pos rubric configure --rubric 1 --fraction equal
 
 # Replace only its scale; keep the fraction method.
@@ -131,6 +131,6 @@ The original commands retain their weighted-average / continuous-points defaults
 
 `rubric configure` can replace both policies atomically. `--scale` requires `--max`; rounded and integer scales default to nearest rounding. `--min` is required only for the integer-mark scale and is rejected for other scales. Continuous scales reject rounding settings. `rubric set-max` keeps the current scale kind and rounding, validating the new bound against that scale's rules.
 
-SQLite version-1 stores are migrated transactionally to version 2, preserving grades, criterion IDs, and allocation counters. Reads may use the migrated view without committing; the migration becomes durable with the first successful write. Legacy CSV snapshots without `policies.csv` load as weighted/continuous; new snapshots include policy settings. SQLite `NULL` and an empty CSV weight field represent an absent weight for equal average, not a zero weight.
+SQLite version-1 stores are migrated transactionally to version 2, preserving evaluations, criterion IDs, and allocation counters. Reads may use the migrated view without committing; the migration becomes durable with the first successful write. Legacy CSV snapshots without `policies.csv` load as weighted/continuous; new snapshots include policy settings. SQLite `NULL` and an empty CSV weight field represent an absent weight for equal average, not a zero weight.
 
 The tests cover the original numerical regressions, equal averaging, rounding and minimum marks, invalid policy configurations, independent snapshots, and policy changes through both concrete adapters. CLI workflows include recalculation and CSV export across separate process launches; migration tests cover old stores and rollback of an unsuccessful migration/use case.

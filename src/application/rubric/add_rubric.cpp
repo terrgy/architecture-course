@@ -4,7 +4,7 @@ namespace pos::application::rubric {
     AddRubricResult AddRubric::execute(AddRubricRequest request) {
         const domain::Name name(std::move(request.name));
         auto fraction = makeFractionStrategy(FractionSettings{request.fraction_method, {}});
-        auto scale = makeGradingScale(ScaleSettings{
+        auto scale = makeTotalScale(ScaleSettings{
             request.scale_method, request.max_total_score, request.minimum, request.rounding});
 
         const auto transaction = m_transactions.begin();

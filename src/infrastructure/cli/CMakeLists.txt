@@ -19,7 +19,7 @@ add_library(pos_cli STATIC
     rubric_commands.cpp
     criterion_commands.cpp
     enrollment_commands.cpp
-    grade_commands.cpp
+    evaluation_commands.cpp
     total_commands.cpp
 )
 target_include_directories(pos_cli PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")

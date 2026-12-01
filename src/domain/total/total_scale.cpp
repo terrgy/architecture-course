@@ -27,7 +27,7 @@ namespace pos::domain {
     Total ContinuousPointsScale::apply(Fraction fraction) const {
         return Total{TotalScore{m_maximum.getValue() * fraction.getValue()}, m_maximum};
     }
-    std::unique_ptr<GradingScale> ContinuousPointsScale::clone() const { return std::make_unique<ContinuousPointsScale>(*this); }
+    std::unique_ptr<TotalScale> ContinuousPointsScale::clone() const { return std::make_unique<ContinuousPointsScale>(*this); }
 
     RoundedPointsScale::RoundedPointsScale(MaxTotalScore maximum, RoundingMode rounding)
         : m_maximum(maximum), m_rounding(rounding) {
@@ -37,7 +37,7 @@ namespace pos::domain {
     Total RoundedPointsScale::apply(Fraction fraction) const {
         return Total{TotalScore{roundScore(m_maximum.getValue() * fraction.getValue(), m_rounding)}, m_maximum};
     }
-    std::unique_ptr<GradingScale> RoundedPointsScale::clone() const { return std::make_unique<RoundedPointsScale>(*this); }
+    std::unique_ptr<TotalScale> RoundedPointsScale::clone() const { return std::make_unique<RoundedPointsScale>(*this); }
 
     IntegerMarkScale::IntegerMarkScale(MaxTotalScore maximum, TotalScore minimum, RoundingMode rounding)
         : m_maximum(maximum), m_minimum(minimum), m_rounding(rounding) {
@@ -50,6 +50,6 @@ namespace pos::domain {
         return Total{TotalScore{std::max(m_minimum.getValue(),
             roundScore(m_maximum.getValue() * fraction.getValue(), m_rounding))}, m_maximum};
     }
-    std::unique_ptr<GradingScale> IntegerMarkScale::clone() const { return std::make_unique<IntegerMarkScale>(*this); }
+    std::unique_ptr<TotalScale> IntegerMarkScale::clone() const { return std::make_unique<IntegerMarkScale>(*this); }
 
 }

@@ -6,14 +6,14 @@
 
 namespace pos::domain {
     Rubric::Rubric(RubricId id, const Name& name, StrategyValue<FractionStrategy> fractionStrategy,
-                   StrategyValue<GradingScale> gradingScale)
-        : m_id(id), m_name(name), m_fraction(std::move(fractionStrategy)), m_scale(std::move(gradingScale)) {
+                   StrategyValue<TotalScale> totalScale)
+        : m_id(id), m_name(name), m_fraction(std::move(fractionStrategy)), m_scale(std::move(totalScale)) {
         m_fraction.get().validateFor({});
         (void)m_scale.get();
     }
 
     Rubric::Rubric(const RubricState& state)
-        : m_id(state.id), m_name(state.name), m_fraction(state.fractionStrategy), m_scale(state.gradingScale) {
+        : m_id(state.id), m_name(state.name), m_fraction(state.fractionStrategy), m_scale(state.totalScale) {
         for (const auto& criterion : state.criteria) {
             if (!m_criteria.emplace(criterion.getId(), criterion).second) {
                 throw std::invalid_argument("Duplicate criterion ID in RubricState");
@@ -43,7 +43,7 @@ namespace pos::domain {
         m_fraction = std::move(replacement);
     }
 
-    void Rubric::changeGradingScale(StrategyValue<GradingScale> replacement) {
+    void Rubric::changeTotalScale(StrategyValue<TotalScale> replacement) {
         (void)replacement.get();
         m_scale = std::move(replacement);
     }

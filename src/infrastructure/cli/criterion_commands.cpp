@@ -53,7 +53,7 @@ namespace pos::infrastructure::cli {
             out << "Updated settings for criterion " << m_configure_request.criterion_id << '\n';
         });
 
-        auto& remove = *group.add_subcommand("remove", "Remove a criterion without recorded grades");
+        auto& remove = *group.add_subcommand("remove", "Remove a criterion without recorded evaluations");
         addIdOption(remove, "--rubric", m_remove_request.rubric_id, "Rubric ID");
         addIdOption(remove, "--criterion", m_remove_request.criterion_id, "Criterion ID within the rubric");
         remove.callback([this, &out] {

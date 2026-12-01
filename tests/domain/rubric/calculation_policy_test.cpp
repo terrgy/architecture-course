@@ -36,11 +36,11 @@ namespace pos::domain::test {
                 return std::make_unique<LimitedCriterionStrategy>(*this);
             }
         };
-        class FixedTenScale final : public GradingScale {
+        class FixedTenScale final : public TotalScale {
         public:
             Total apply(Fraction fraction) const override { return Total{TotalScore{10 * fraction.getValue()}, maximum()}; }
             MaxTotalScore maximum() const override { return MaxTotalScore{10}; }
-            std::unique_ptr<GradingScale> clone() const override { return std::make_unique<FixedTenScale>(*this); }
+            std::unique_ptr<TotalScale> clone() const override { return std::make_unique<FixedTenScale>(*this); }
         };
     }
 
@@ -102,17 +102,17 @@ namespace pos::domain::test {
         EXPECT_EQ(rubric.getCriteria().size(), 2);
     }
 
-    TEST(CalculationPolicyTest, MissingEvaluationsRemainZeroAndMinimumMarkDoesNotCreateAGrade) {
+    TEST(CalculationPolicyTest, MissingEvaluationsRemainZeroAndMinimumMarkDoesNotCreateAnEvaluation) {
         auto rubric = makeRubric();
         rubric.changeFractionStrategy(fixtures::equal());
         StudentAssessment assessment{{StudentId{1}, rubric.getId()}};
         assessment.recordEvaluation(rubric, first, EvaluationScore{10});
         EXPECT_EQ(TotalCalculator::calculateTotalScore(rubric, assessment)->getScore().getValue(), 50);
         assessment.cancelEvaluation(rubric, first);
-        rubric.changeGradingScale(fixtures::integer(MaxTotalScore{10}, TotalScore{2}, RoundingMode::Nearest));
+        rubric.changeTotalScale(fixtures::integer(MaxTotalScore{10}, TotalScore{2}, RoundingMode::Nearest));
         EXPECT_EQ(TotalCalculator::calculateTotalScore(rubric, assessment)->getScore().getValue(), 2);
         EXPECT_TRUE(assessment.getState().evaluations.empty());
-        Rubric empty{rubric.getId(), Name{"Empty"}, fixtures::equal(), StrategyValue<GradingScale>{rubric.gradingScale().clone()}};
+        Rubric empty{rubric.getId(), Name{"Empty"}, fixtures::equal(), StrategyValue<TotalScale>{rubric.totalScale().clone()}};
         EXPECT_FALSE(TotalCalculator::calculateTotalScore(empty, assessment));
     }
 
@@ -122,7 +122,7 @@ namespace pos::domain::test {
         auto snapshot = original.getState();
         EXPECT_NE(&copy.fractionStrategy(), &original.fractionStrategy());
         EXPECT_NE(&snapshot.fractionStrategy.get(), &original.fractionStrategy());
-        EXPECT_NE(&snapshot.gradingScale.get(), &original.gradingScale());
+        EXPECT_NE(&snapshot.totalScale.get(), &original.totalScale());
         copy.changeFractionStrategy(fixtures::equal());
         snapshot.fractionStrategy = fixtures::weighted({{first, CriterionWeight{7}}, {second, CriterionWeight{3}}});
         const Rubric restored{snapshot};
@@ -142,14 +142,14 @@ namespace pos::domain::test {
     TEST(CalculationPolicyTest, UnknownConcreteStrategiesWorkAndSurviveDomainSnapshots) {
         Rubric rubric{RubricId{1}, Name{"Course"},
             StrategyValue<FractionStrategy>{std::make_unique<LimitedCriterionStrategy>()},
-            StrategyValue<GradingScale>{std::make_unique<FixedTenScale>()}};
+            StrategyValue<TotalScale>{std::make_unique<FixedTenScale>()}};
         rubric.addCriterion(Criterion{first, Name{"Homework"}, MaxCriterionScore{10}},
             StrategyValue<FractionStrategy>{rubric.fractionStrategy().clone()});
         const Rubric restored{rubric.getState()};
         const StudentAssessment assessment{{StudentId{1}, rubric.getId()}};
         EXPECT_EQ(TotalCalculator::calculateTotalScore(restored, assessment)->getScore().getValue(), 2.5);
         EXPECT_NE(dynamic_cast<const LimitedCriterionStrategy*>(&restored.fractionStrategy()), nullptr);
-        EXPECT_NE(dynamic_cast<const FixedTenScale*>(&restored.gradingScale()), nullptr);
+        EXPECT_NE(dynamic_cast<const FixedTenScale*>(&restored.totalScale()), nullptr);
         testing::NiceMock<MockStudentAssessmentRepository> assessments;
         CriterionChangesService service{assessments};
         EXPECT_THROW(service.changeMaximum(rubric, first, MaxCriterionScore{30}), std::invalid_argument);

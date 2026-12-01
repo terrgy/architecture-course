@@ -30,7 +30,7 @@ namespace pos::domain::test {
             EXPECT_THROW(service.removeStudent(kStudentId), std::domain_error);
         }
 
-        TEST_F(StudentLifecycleServiceTest, ARecordedGradeBlocksStudentAndEnrollmentRemoval) {
+        TEST_F(StudentLifecycleServiceTest, ARecordedEvaluationBlocksStudentAndEnrollmentRemoval) {
             EXPECT_CALL(students, exists(kStudentId)).WillOnce(Return(true));
             EXPECT_CALL(assessments, hasEvaluationsFor(kStudentId)).WillOnce(Return(true));
             EXPECT_CALL(assessments, removeEmptyForStudent(_)).Times(0);

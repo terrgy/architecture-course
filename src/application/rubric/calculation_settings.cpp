@@ -37,20 +37,20 @@ namespace pos::application::rubric {
         return domain::StrategyValue<domain::FractionStrategy>{std::make_unique<domain::WeightedAverageStrategy>(std::move(weights))};
     }
 
-    domain::StrategyValue<domain::GradingScale> makeGradingScale(const ScaleSettings& settings) {
+    domain::StrategyValue<domain::TotalScale> makeTotalScale(const ScaleSettings& settings) {
         const domain::MaxTotalScore maximum{settings.maximum};
         if (settings.method == "continuous") {
-            if (settings.minimum || settings.rounding) throw std::invalid_argument("Invalid grading scale configuration");
-            return domain::StrategyValue<domain::GradingScale>{std::make_unique<domain::ContinuousPointsScale>(maximum)};
+            if (settings.minimum || settings.rounding) throw std::invalid_argument("Invalid total scale configuration");
+            return domain::StrategyValue<domain::TotalScale>{std::make_unique<domain::ContinuousPointsScale>(maximum)};
         }
         const auto rounding = parseRounding(settings.rounding.value_or("nearest"));
         if (settings.method == "rounded") {
-            if (settings.minimum) throw std::invalid_argument("Invalid grading scale configuration");
-            return domain::StrategyValue<domain::GradingScale>{std::make_unique<domain::RoundedPointsScale>(maximum, rounding)};
+            if (settings.minimum) throw std::invalid_argument("Invalid total scale configuration");
+            return domain::StrategyValue<domain::TotalScale>{std::make_unique<domain::RoundedPointsScale>(maximum, rounding)};
         }
         if (settings.method == "integer") {
-            if (!settings.minimum) throw std::invalid_argument("Invalid grading scale configuration");
-            return domain::StrategyValue<domain::GradingScale>{std::make_unique<domain::IntegerMarkScale>(
+            if (!settings.minimum) throw std::invalid_argument("Invalid total scale configuration");
+            return domain::StrategyValue<domain::TotalScale>{std::make_unique<domain::IntegerMarkScale>(
                 maximum, domain::TotalScore{*settings.minimum}, rounding)};
         }
         throw std::invalid_argument("Scale must be continuous, rounded or integer");
@@ -66,7 +66,7 @@ namespace pos::application::rubric {
         throw std::invalid_argument("Unsupported fraction strategy configuration");
     }
 
-    ScaleSettings toSettings(const domain::GradingScale& scale) {
+    ScaleSettings toSettings(const domain::TotalScale& scale) {
         if (dynamic_cast<const domain::ContinuousPointsScale*>(&scale)) {
             return {"continuous", scale.maximum().getValue(), {}, {}};
         }
@@ -76,6 +76,6 @@ namespace pos::application::rubric {
         if (const auto* integer = dynamic_cast<const domain::IntegerMarkScale*>(&scale)) {
             return {"integer", integer->maximum().getValue(), integer->minimum().getValue(), roundingName(integer->rounding())};
         }
-        throw std::invalid_argument("Unsupported grading scale configuration");
+        throw std::invalid_argument("Unsupported total scale configuration");
     }
 }

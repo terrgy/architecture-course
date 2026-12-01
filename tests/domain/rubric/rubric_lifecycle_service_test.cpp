@@ -30,7 +30,7 @@ namespace pos::domain::test {
             EXPECT_THROW(service.removeRubric(kRubricId), std::domain_error);
         }
 
-        TEST_F(RubricLifecycleServiceTest, ARecordedGradeBlocksRubricAndEnrollmentRemoval) {
+        TEST_F(RubricLifecycleServiceTest, ARecordedEvaluationBlocksRubricAndEnrollmentRemoval) {
             EXPECT_CALL(rubrics, exists(kRubricId)).WillOnce(Return(true));
             EXPECT_CALL(assessments, hasEvaluationsFor(kRubricId)).WillOnce(Return(true));
             EXPECT_CALL(assessments, removeEmptyForRubric(_)).Times(0);

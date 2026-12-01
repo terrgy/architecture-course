@@ -2,7 +2,7 @@
 
 #include "criterion_commands.hpp"
 #include "enrollment_commands.hpp"
-#include "grade_commands.hpp"
+#include "evaluation_commands.hpp"
 #include "rubric_commands.hpp"
 #include "storage_options.hpp"
 #include "student_commands.hpp"
@@ -15,9 +15,9 @@ namespace pos::infrastructure::cli {
     class Console {
     public:
         Console(StudentCommands students, RubricCommands rubrics, CriterionCommands criteria,
-                EnrollmentCommands enrollments, GradeCommands grades, TotalCommands totals)
+                EnrollmentCommands enrollments, EvaluationCommands evaluations, TotalCommands totals)
             : m_students(std::move(students)), m_rubrics(std::move(rubrics)), m_criteria(std::move(criteria)),
-              m_enrollments(std::move(enrollments)), m_grades(std::move(grades)), m_totals(std::move(totals)) {}
+              m_enrollments(std::move(enrollments)), m_evaluations(std::move(evaluations)), m_totals(std::move(totals)) {}
 
         int run(int argc, const char* const* argv, StorageOptions& storage,
                 std::ostream& out, std::ostream& err);
@@ -27,7 +27,7 @@ namespace pos::infrastructure::cli {
         RubricCommands m_rubrics;
         CriterionCommands m_criteria;
         EnrollmentCommands m_enrollments;
-        GradeCommands m_grades;
+        EvaluationCommands m_evaluations;
         TotalCommands m_totals;
     };
 }

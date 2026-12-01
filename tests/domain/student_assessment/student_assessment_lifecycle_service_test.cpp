@@ -73,7 +73,7 @@ namespace pos::domain::test {
                          std::domain_error);
         }
 
-        TEST_F(StudentAssessmentLifecycleServiceTest, UnenrollsStudentFromTheSpecifiedRubricWhenUngraded) {
+        TEST_F(StudentAssessmentLifecycleServiceTest, UnenrollsStudentFromTheSpecifiedRubricWithoutEvaluations) {
             expectBothParentsExist();
             EXPECT_CALL(assessments, exists(kAssessmentId)).WillOnce(Return(true));
             EXPECT_CALL(assessments, hasEvaluationsFor(kAssessmentId)).WillOnce(Return(false));

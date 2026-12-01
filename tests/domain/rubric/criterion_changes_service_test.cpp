@@ -32,7 +32,7 @@ namespace pos::domain::test {
             Rubric rubric = fixtures::weightedRubric(kRubricId, Name{"Course"}, MaxTotalScore{30});
         };
 
-        TEST_F(CriterionChangesServiceTest, AllowsMaximumEqualToHighestGradeWithoutChangingPolicy) {
+        TEST_F(CriterionChangesServiceTest, AllowsMaximumEqualToHighestRecordedScoreWithoutChangingPolicy) {
             EXPECT_CALL(assessments, highestScoreFor(kRubricId, kHomeworkId))
                 .WillOnce(Return(EvaluationScore{8}));
 
@@ -44,7 +44,7 @@ namespace pos::domain::test {
             EXPECT_DOUBLE_EQ(fixtures::weights(rubric).at(kHomeworkId).getValue(), 2);
         }
 
-        TEST_F(CriterionChangesServiceTest, RejectsMaximumBelowHighestGradeAndPreservesState) {
+        TEST_F(CriterionChangesServiceTest, RejectsMaximumBelowHighestRecordedScoreAndPreservesState) {
             EXPECT_CALL(assessments, highestScoreFor(kRubricId, kHomeworkId))
                 .WillOnce(Return(EvaluationScore{8}));
 
@@ -58,7 +58,7 @@ namespace pos::domain::test {
             EXPECT_DOUBLE_EQ(fixtures::weights(rubric).at(kHomeworkId).getValue(), 2);
         }
 
-        TEST_F(CriterionChangesServiceTest, AllowsLoweringMaximumForAnUngradedCriterion) {
+        TEST_F(CriterionChangesServiceTest, AllowsLoweringMaximumForACriterionWithoutEvaluations) {
             EXPECT_CALL(assessments, highestScoreFor(kRubricId, kHomeworkId))
                 .WillOnce(Return(std::nullopt));
 
@@ -78,7 +78,7 @@ namespace pos::domain::test {
             EXPECT_EQ(rubric.getCriteria().size(), 2);
         }
 
-        TEST_F(CriterionChangesServiceTest, RemovesOnlyTheSelectedUngradedCriterion) {
+        TEST_F(CriterionChangesServiceTest, RemovesOnlyTheSelectedCriterionWithoutEvaluations) {
             EXPECT_CALL(assessments, hasEvaluationsFor(kRubricId, kHomeworkId)).WillOnce(Return(false));
 
             service.remove(rubric, kHomeworkId, fixtures::weightsAfterRemoval(rubric, kHomeworkId));

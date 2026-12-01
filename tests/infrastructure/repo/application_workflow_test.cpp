@@ -28,7 +28,7 @@ namespace pos::infrastructure::repo::test {
         using namespace application;
         using ApplicationWorkflowTest = RepositoryFixture;
 
-        TEST_P(ApplicationWorkflowTest, EnrollmentGradingAndTotalsThroughTheSameHandlers) {
+        TEST_P(ApplicationWorkflowTest, EnrollmentEvaluationsAndTotalsThroughTheSameHandlers) {
             auto factory = makeFactory();
             auto& storage = *factory;
             const auto ada = student::AddStudent{storage}.execute({"Ada"}).student_id;
@@ -42,9 +42,9 @@ namespace pos::infrastructure::repo::test {
 
             const auto theory = rubric::AddCriterion{storage}.execute({lab, "Theory", 10, 1}).criterion_id;
             const auto practice = rubric::AddCriterion{storage}.execute({lab, "Practice", 20, 3}).criterion_id;
-            const auto ungraded = get_total.execute({ada, lab}).total.total_scores;
-            ASSERT_TRUE(ungraded);
-            EXPECT_EQ(ungraded->total_score, 0);
+            const auto total_without_evaluations = get_total.execute({ada, lab}).total.total_scores;
+            ASSERT_TRUE(total_without_evaluations);
+            EXPECT_EQ(total_without_evaluations->total_score, 0);
 
             student_assessment::RecordEvaluation{storage}.execute({ada, lab, theory, 0});
             auto evaluations = student_assessment::ListStudentEvaluationsInRubric{storage}.execute({ada, lab}).evaluations;

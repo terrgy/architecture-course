@@ -18,7 +18,7 @@ namespace pos::domain::test {
 
             EXPECT_EQ(rubric.getId(), kRubricId);
             EXPECT_EQ(rubric.getName().getValue(), "Course");
-            EXPECT_DOUBLE_EQ(rubric.gradingScale().maximum().getValue(), 30);
+            EXPECT_DOUBLE_EQ(rubric.totalScale().maximum().getValue(), 30);
             EXPECT_TRUE(rubric.getCriteria().empty());
             EXPECT_EQ(rubric.findCriterion(kCriterionId), nullptr);
         }
@@ -28,11 +28,11 @@ namespace pos::domain::test {
             fixtures::addWeightedCriterion(rubric, kCriterionId, Name{"Homework"}, MaxCriterionScore{10}, CriterionWeight{2});
 
             rubric.rename(Name{"Advanced Course"});
-            rubric.changeGradingScale(fixtures::continuous(MaxTotalScore{50}));
+            rubric.changeTotalScale(fixtures::continuous(MaxTotalScore{50}));
 
             EXPECT_EQ(rubric.getId(), kRubricId);
             EXPECT_EQ(rubric.getName().getValue(), "Advanced Course");
-            EXPECT_DOUBLE_EQ(rubric.gradingScale().maximum().getValue(), 50);
+            EXPECT_DOUBLE_EQ(rubric.totalScale().maximum().getValue(), 50);
             const auto* criterion = rubric.findCriterion(kCriterionId);
             ASSERT_NE(criterion, nullptr);
             EXPECT_EQ(criterion->getName().getValue(), "Homework");
@@ -98,14 +98,14 @@ namespace pos::domain::test {
             auto snapshot = original.getState();
 
             original.rename(Name{"Advanced Course"});
-            original.changeGradingScale(fixtures::continuous(MaxTotalScore{50}));
+            original.changeTotalScale(fixtures::continuous(MaxTotalScore{50}));
             original.renameCriterion(kCriterionId, Name{"Written exercises"});
             const Rubric restored{snapshot};
             snapshot.criteria.clear();
 
             EXPECT_EQ(restored.getId(), kRubricId);
             EXPECT_EQ(restored.getName().getValue(), "Course");
-            EXPECT_DOUBLE_EQ(restored.gradingScale().maximum().getValue(), 30);
+            EXPECT_DOUBLE_EQ(restored.totalScale().maximum().getValue(), 30);
             ASSERT_EQ(restored.getCriteria().size(), 2);
             const auto* homework = restored.findCriterion(kCriterionId);
             ASSERT_NE(homework, nullptr);
@@ -128,7 +128,7 @@ namespace pos::domain::test {
                     Criterion{kCriterionId, Name{"Project"}, MaxCriterionScore{20}},
                 },
                 .fractionStrategy = fixtures::weighted({{kCriterionId, CriterionWeight{2}}}),
-                .gradingScale = fixtures::continuous(MaxTotalScore{30}),
+                .totalScale = fixtures::continuous(MaxTotalScore{30}),
             };
 
             EXPECT_THROW(Rubric{snapshot}, std::invalid_argument);

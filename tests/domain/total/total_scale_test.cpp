@@ -14,7 +14,7 @@ namespace pos::domain::test {
         EXPECT_EQ(Fraction{1}.getValue(), 1);
     }
 
-    TEST(GradingScaleTest, RoundingChangesTheOfficialScoreWithHalfUpTies) {
+    TEST(TotalScaleTest, RoundingChangesTheOfficialScoreWithHalfUpTies) {
         const RoundedPointsScale floor{MaxTotalScore{10}, RoundingMode::Floor};
         const RoundedPointsScale ceil{MaxTotalScore{10}, RoundingMode::Ceil};
         const RoundedPointsScale nearest{MaxTotalScore{10}, RoundingMode::Nearest};
@@ -26,7 +26,7 @@ namespace pos::domain::test {
         EXPECT_EQ(ceil.apply(Fraction{1}).getScore().getValue(), 10);
     }
 
-    TEST(GradingScaleTest, IntegerMarksRoundEarnedPointsBeforeEnforcingTheMinimum) {
+    TEST(TotalScaleTest, IntegerMarksRoundEarnedPointsBeforeEnforcingTheMinimum) {
         const IntegerMarkScale scale{MaxTotalScore{10}, TotalScore{2}, RoundingMode::Nearest};
         for (const auto [fraction, expected] : {std::pair{0.0, 2.0}, {0.1, 2.0}, {0.5, 5.0}, {0.65, 7.0}, {1.0, 10.0}}) {
             EXPECT_EQ(scale.apply(Fraction{fraction}).getScore().getValue(), expected);
@@ -34,7 +34,7 @@ namespace pos::domain::test {
         EXPECT_EQ(scale.apply(Fraction{0}).getMaxTotalScore().getValue(), 10);
     }
 
-    TEST(GradingScaleTest, InvalidIntegerBoundsAndModesAreRejected) {
+    TEST(TotalScaleTest, InvalidIntegerBoundsAndModesAreRejected) {
         EXPECT_THROW((RoundedPointsScale{MaxTotalScore{9.5}, RoundingMode::Ceil}), std::invalid_argument);
         EXPECT_THROW((IntegerMarkScale{MaxTotalScore{10}, TotalScore{2.5}, RoundingMode::Nearest}), std::invalid_argument);
         EXPECT_THROW((IntegerMarkScale{MaxTotalScore{10}, TotalScore{11}, RoundingMode::Nearest}), std::invalid_argument);
@@ -44,7 +44,7 @@ namespace pos::domain::test {
         EXPECT_EQ(scale.maximum().getValue(), 10);
     }
 
-    TEST(GradingScaleTest, ContinuousScaleSupportsFractionalAndHugeMaxima) {
+    TEST(TotalScaleTest, ContinuousScaleSupportsFractionalAndHugeMaxima) {
         EXPECT_EQ(ContinuousPointsScale{MaxTotalScore{9.5}}.apply(Fraction{1}).getScore().getValue(), 9.5);
         EXPECT_EQ(ContinuousPointsScale{MaxTotalScore{1e308}}.apply(Fraction{0.75}).getScore().getValue(), 7.5e307);
     }

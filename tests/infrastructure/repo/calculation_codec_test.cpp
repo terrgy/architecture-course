@@ -19,13 +19,13 @@ namespace pos::infrastructure::repo::test {
                 return std::make_unique<UnsupportedFraction>(*this);
             }
         };
-        class UnsupportedScale final : public domain::GradingScale {
+        class UnsupportedScale final : public domain::TotalScale {
         public:
             domain::Total apply(domain::Fraction fraction) const override {
                 return domain::Total{domain::TotalScore{fraction.getValue()}, maximum()};
             }
             domain::MaxTotalScore maximum() const override { return domain::MaxTotalScore{1}; }
-            std::unique_ptr<domain::GradingScale> clone() const override { return std::make_unique<UnsupportedScale>(*this); }
+            std::unique_ptr<domain::TotalScale> clone() const override { return std::make_unique<UnsupportedScale>(*this); }
         };
 
         TEST(CalculationCodecTest, FractionRoundTripPreservesConcreteTypeAndExactWeights) {
@@ -45,18 +45,18 @@ namespace pos::infrastructure::repo::test {
             EXPECT_THROW((void)FractionStrategyCodec{}.decode({"weighted", {{1, 0}}}), std::invalid_argument);
             EXPECT_THROW((void)FractionStrategyCodec{}.decode({"equal", {{1, 2}}}), std::invalid_argument);
             EXPECT_THROW((void)FractionStrategyCodec{}.decode({"unknown", {}}), std::invalid_argument);
-            EXPECT_THROW((void)GradingScaleCodec{}.decode({"continuous", 10, {}, "floor"}), std::invalid_argument);
-            EXPECT_THROW((void)GradingScaleCodec{}.decode({"rounded", 10, {}, {}}), std::invalid_argument);
-            EXPECT_THROW((void)GradingScaleCodec{}.decode({"integer", 10, {}, "nearest"}), std::invalid_argument);
-            EXPECT_THROW((void)GradingScaleCodec{}.decode({"integer", 10, 11, "nearest"}), std::invalid_argument);
-            EXPECT_THROW((void)GradingScaleCodec{}.decode({"unknown", 10, {}, {}}), std::invalid_argument);
+            EXPECT_THROW((void)TotalScaleCodec{}.decode({"continuous", 10, {}, "floor"}), std::invalid_argument);
+            EXPECT_THROW((void)TotalScaleCodec{}.decode({"rounded", 10, {}, {}}), std::invalid_argument);
+            EXPECT_THROW((void)TotalScaleCodec{}.decode({"integer", 10, {}, "nearest"}), std::invalid_argument);
+            EXPECT_THROW((void)TotalScaleCodec{}.decode({"integer", 10, 11, "nearest"}), std::invalid_argument);
+            EXPECT_THROW((void)TotalScaleCodec{}.decode({"unknown", 10, {}, {}}), std::invalid_argument);
         }
 
         TEST(CalculationCodecTest, IntegerScaleRoundTripPreservesBoundsAndRounding) {
-            const auto scale = GradingScaleCodec{}.decode({"integer", 10, 2, "ceil"});
+            const auto scale = TotalScaleCodec{}.decode({"integer", 10, 2, "ceil"});
             EXPECT_EQ(scale.get().apply(domain::Fraction{0.61}).getScore().getValue(), 7);
             EXPECT_EQ(scale.get().apply(domain::Fraction{0}).getScore().getValue(), 2);
-            const auto record = GradingScaleCodec{}.encode(scale.get());
+            const auto record = TotalScaleCodec{}.encode(scale.get());
             EXPECT_EQ(record.method, "integer");
             EXPECT_EQ(record.maximum, 10);
             EXPECT_EQ(record.minimum, 2);
@@ -65,7 +65,7 @@ namespace pos::infrastructure::repo::test {
 
         TEST(CalculationCodecTest, UnsupportedConcreteTypesFailExplicitly) {
             EXPECT_THROW((void)FractionStrategyCodec{}.encode(UnsupportedFraction{}), std::invalid_argument);
-            EXPECT_THROW((void)GradingScaleCodec{}.encode(UnsupportedScale{}), std::invalid_argument);
+            EXPECT_THROW((void)TotalScaleCodec{}.encode(UnsupportedScale{}), std::invalid_argument);
         }
 
         using PolicyEncodingFailureTest = RepositoryFixture;

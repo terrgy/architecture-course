@@ -18,7 +18,7 @@ namespace pos::infrastructure::repo::test {
             constexpr auto max_id = std::numeric_limits<std::uint64_t>::max();
             constexpr auto small = std::numeric_limits<double>::denorm_min();
             const StudentAssessmentId empty_id{StudentId{0}, RubricId{max_id}};
-            const StudentAssessmentId graded_id{StudentId{max_id}, empty_id.rubric_id};
+            const StudentAssessmentId evaluated_assessment_id{StudentId{max_id}, empty_id.rubric_id};
             const CriterionId criterion_id{max_id - 1};
             const Name name{"Анна, \"A\"\r\n" + std::string("a\0b", 3)};
 
@@ -26,14 +26,14 @@ namespace pos::infrastructure::repo::test {
                 auto factory = makeFactory();
                 auto scope = factory->begin();
                 scope->students().add(Student{empty_id.student_id, name});
-                scope->students().add(Student{graded_id.student_id, name});
+                scope->students().add(Student{evaluated_assessment_id.student_id, name});
                 Rubric rubric = fixtures::weightedRubric(empty_id.rubric_id, name, MaxTotalScore{1e308});
                 fixtures::addWeightedCriterion(rubric, criterion_id, name, MaxCriterionScore{small}, CriterionWeight{small});
                 scope->rubrics().add(rubric);
                 scope->assessments().add(StudentAssessment{empty_id});
-                StudentAssessment graded{graded_id};
-                graded.recordEvaluation(rubric, criterion_id, EvaluationScore{small});
-                scope->assessments().add(graded);
+                StudentAssessment assessment_with_evaluation{evaluated_assessment_id};
+                assessment_with_evaluation.recordEvaluation(rubric, criterion_id, EvaluationScore{small});
+                scope->assessments().add(assessment_with_evaluation);
                 scope->commit();
                 EXPECT_THROW(scope->students(), std::logic_error);
             }
@@ -41,13 +41,13 @@ namespace pos::infrastructure::repo::test {
             auto factory = makeFactory();
             auto scope = factory->begin();
             const auto students = scope->students().findAllByIds(
-                {graded_id.student_id, StudentId{42}, empty_id.student_id, graded_id.student_id});
+                {evaluated_assessment_id.student_id, StudentId{42}, empty_id.student_id, evaluated_assessment_id.student_id});
             ASSERT_EQ(students.size(), 2u);
-            EXPECT_EQ(students.at(graded_id.student_id).getName().getValue(), name.getValue());
+            EXPECT_EQ(students.at(evaluated_assessment_id.student_id).getName().getValue(), name.getValue());
             const auto rubric = scope->rubrics().findById(empty_id.rubric_id);
             ASSERT_TRUE(rubric);
             EXPECT_EQ(rubric->getName().getValue(), name.getValue());
-            EXPECT_EQ(rubric->gradingScale().maximum().getValue(), 1e308);
+            EXPECT_EQ(rubric->totalScale().maximum().getValue(), 1e308);
             ASSERT_NE(rubric->findCriterion(criterion_id), nullptr);
             EXPECT_EQ(rubric->findCriterion(criterion_id)->getMaxScore().getValue(), small);
             EXPECT_EQ(fixtures::weights(*rubric).at(criterion_id).getValue(), small);
@@ -56,7 +56,7 @@ namespace pos::infrastructure::repo::test {
             ASSERT_EQ(assessments.size(), 2u);
             EXPECT_EQ(assessments[0].getId(), empty_id);
             EXPECT_TRUE(assessments[0].getState().evaluations.empty());
-            EXPECT_EQ(assessments[1].getId(), graded_id);
+            EXPECT_EQ(assessments[1].getId(), evaluated_assessment_id);
             EXPECT_EQ(assessments[1].getState().evaluations.at(criterion_id).getValue(), small);
             EXPECT_THROW(static_cast<void>(scope->students().nextId()), std::overflow_error);
             EXPECT_THROW(static_cast<void>(scope->rubrics().nextId()), std::overflow_error);
@@ -134,20 +134,20 @@ namespace pos::infrastructure::repo::test {
             auto factory = makeFactory();
             const StudentId student_id{1};
             const Rubric empty_rubric = fixtures::weightedRubric(RubricId{1}, Name{"Lab"}, MaxTotalScore{10});
-            Rubric graded_rubric = fixtures::weightedRubric(RubricId{2}, Name{"Exam"}, MaxTotalScore{10});
+            Rubric exam_rubric = fixtures::weightedRubric(RubricId{2}, Name{"Exam"}, MaxTotalScore{10});
             const CriterionId criterion_id{1};
-            fixtures::addWeightedCriterion(graded_rubric, criterion_id, Name{"Question"}, MaxCriterionScore{10}, CriterionWeight{1});
+            fixtures::addWeightedCriterion(exam_rubric, criterion_id, Name{"Question"}, MaxCriterionScore{10}, CriterionWeight{1});
             const StudentAssessmentId empty_id{student_id, empty_rubric.getId()};
-            const StudentAssessmentId graded_id{student_id, graded_rubric.getId()};
+            const StudentAssessmentId evaluated_assessment_id{student_id, exam_rubric.getId()};
             {
                 auto scope = factory->begin();
                 scope->students().add(Student{student_id, Name{"Ada"}});
                 scope->rubrics().add(empty_rubric);
-                scope->rubrics().add(graded_rubric);
+                scope->rubrics().add(exam_rubric);
                 scope->assessments().add(StudentAssessment{empty_id});
-                StudentAssessment graded{graded_id};
-                graded.recordEvaluation(graded_rubric, criterion_id, EvaluationScore{0});
-                scope->assessments().add(graded);
+                StudentAssessment assessment_with_evaluation{evaluated_assessment_id};
+                assessment_with_evaluation.recordEvaluation(exam_rubric, criterion_id, EvaluationScore{0});
+                scope->assessments().add(assessment_with_evaluation);
                 scope->commit();
             }
 
@@ -155,7 +155,7 @@ namespace pos::infrastructure::repo::test {
                 auto scope = factory->begin();
                 scope->assessments().removeEmptyForStudent(student_id);
                 EXPECT_FALSE(scope->assessments().exists(empty_id));
-                EXPECT_TRUE(scope->assessments().exists(graded_id));
+                EXPECT_TRUE(scope->assessments().exists(evaluated_assessment_id));
                 scope->students().remove(student_id);
                 scope->commit();
             };
@@ -164,7 +164,7 @@ namespace pos::infrastructure::repo::test {
             auto scope = factory->begin();
             EXPECT_TRUE(scope->students().exists(student_id));
             EXPECT_TRUE(scope->assessments().exists(empty_id));
-            EXPECT_TRUE(scope->assessments().hasEvaluationsFor(graded_id));
+            EXPECT_TRUE(scope->assessments().hasEvaluationsFor(evaluated_assessment_id));
         }
 
         TEST_P(TransactionTest, AFailedRubricUpdateCanBeCaughtWithoutSavingItsPartialWrites) {
@@ -197,7 +197,7 @@ namespace pos::infrastructure::repo::test {
             const auto rubric = scope->rubrics().findById(rubric_id);
             ASSERT_TRUE(rubric);
             EXPECT_EQ(rubric->getName().getValue(), "Original");
-            EXPECT_EQ(rubric->gradingScale().maximum().getValue(), 10);
+            EXPECT_EQ(rubric->totalScale().maximum().getValue(), 10);
             EXPECT_NE(rubric->findCriterion(criterion_id), nullptr);
             EXPECT_TRUE(scope->assessments().hasEvaluationsFor(assessment_id));
             const auto student = scope->students().findById(student_id);

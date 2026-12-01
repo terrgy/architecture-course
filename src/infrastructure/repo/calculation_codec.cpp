@@ -45,7 +45,7 @@ namespace pos::infrastructure::repo {
         throw std::invalid_argument("Unsupported persisted fraction strategy");
     }
 
-    ScaleRecord GradingScaleCodec::encode(const domain::GradingScale& scale) const {
+    ScaleRecord TotalScaleCodec::encode(const domain::TotalScale& scale) const {
         if (dynamic_cast<const domain::ContinuousPointsScale*>(&scale)) return {"continuous", scale.maximum().getValue(), {}, {}};
         if (const auto* rounded = dynamic_cast<const domain::RoundedPointsScale*>(&scale)) {
             return {"rounded", rounded->maximum().getValue(), {}, encodeRounding(rounded->rounding())};
@@ -53,23 +53,23 @@ namespace pos::infrastructure::repo {
         if (const auto* integer = dynamic_cast<const domain::IntegerMarkScale*>(&scale)) {
             return {"integer", integer->maximum().getValue(), integer->minimum().getValue(), encodeRounding(integer->rounding())};
         }
-        throw std::invalid_argument("Unsupported grading scale in storage");
+        throw std::invalid_argument("Unsupported total scale in storage");
     }
-    domain::StrategyValue<domain::GradingScale> GradingScaleCodec::decode(const ScaleRecord& record) const {
+    domain::StrategyValue<domain::TotalScale> TotalScaleCodec::decode(const ScaleRecord& record) const {
         const domain::MaxTotalScore maximum{record.maximum};
         if (record.method == "continuous") {
             if (record.minimum || record.rounding) throw std::invalid_argument("Invalid persisted continuous scale");
-            return domain::StrategyValue<domain::GradingScale>{std::make_unique<domain::ContinuousPointsScale>(maximum)};
+            return domain::StrategyValue<domain::TotalScale>{std::make_unique<domain::ContinuousPointsScale>(maximum)};
         }
         if (record.method == "rounded") {
             if (record.minimum) throw std::invalid_argument("Invalid persisted rounded scale");
-            return domain::StrategyValue<domain::GradingScale>{std::make_unique<domain::RoundedPointsScale>(maximum, decodeRounding(record.rounding))};
+            return domain::StrategyValue<domain::TotalScale>{std::make_unique<domain::RoundedPointsScale>(maximum, decodeRounding(record.rounding))};
         }
         if (record.method == "integer") {
             if (!record.minimum) throw std::invalid_argument("Missing persisted minimum mark");
-            return domain::StrategyValue<domain::GradingScale>{std::make_unique<domain::IntegerMarkScale>(
+            return domain::StrategyValue<domain::TotalScale>{std::make_unique<domain::IntegerMarkScale>(
                 maximum, domain::TotalScore{*record.minimum}, decodeRounding(record.rounding))};
         }
-        throw std::invalid_argument("Unsupported persisted grading scale");
+        throw std::invalid_argument("Unsupported persisted total scale");
     }
 }

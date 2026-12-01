@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 #include "../../domain/total/fraction_strategy.hpp"
-#include "../../domain/total/grading_scale.hpp"
+#include "../../domain/total/total_scale.hpp"
 #include "../../domain/total/strategy_value.hpp"
 
 namespace pos::application::rubric {
@@ -24,7 +24,7 @@ namespace pos::application::rubric {
     };
 
     domain::StrategyValue<domain::FractionStrategy> makeFractionStrategy(const FractionSettings& settings);
-    domain::StrategyValue<domain::GradingScale> makeGradingScale(const ScaleSettings& settings);
+    domain::StrategyValue<domain::TotalScale> makeTotalScale(const ScaleSettings& settings);
     FractionSettings toSettings(const domain::FractionStrategy& strategy);
-    ScaleSettings toSettings(const domain::GradingScale& scale);
+    ScaleSettings toSettings(const domain::TotalScale& scale);
 }
